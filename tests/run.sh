@@ -14,4 +14,9 @@ $DRUSH recipe ../recipes/uni_full
 $DRUSH php:eval 'if (!\Drupal::getContainer()->has("path_processor_language")) { throw new \RuntimeException("Language prefixes are off: the site is not multilingual."); }'
 test "$($DRUSH cget system.theme default --format=string)" = "uni_base"
 $DRUSH php:script tests/smoke.php
+# The Next.js front end reads a read-only JSON:API.
+$DRUSH recipe ../recipes/uni_headless
+test "$($DRUSH cget jsonapi.settings read_only --format=string)" = "1"
+jsonapi_on=$($DRUSH php:eval 'echo (int) \Drupal::moduleHandler()->moduleExists("jsonapi");')
+test "$jsonapi_on" = "1"
 echo "All uni checks passed."

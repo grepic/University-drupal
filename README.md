@@ -62,7 +62,7 @@ exactly what an RFP asks for. City and government sites live in Gov-drupal.
 
 ### Recipes
 
-`uni_base`, `uni_full` (every feature on), `uni_university`, `uni_college_or_school`, `uni_community_college`,
+`uni_base`, `uni_full` (every feature on), `uni_headless` (read-only JSON:API for the Next.js front end), `uni_university`, `uni_college_or_school`, `uni_community_college`,
 `uni_online_programs`, `uni_research_center`.
 
 Page text can hold the same codes as WordPress shortcodes (`[uni_program_finder]`, `[uni_experts]`,

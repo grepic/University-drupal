@@ -1,0 +1,11 @@
+name: 'University headless'
+description: 'Read-only JSON:API for the Next.js front end. Apply it on top of a site recipe when the public site is the Next.js template.'
+type: Site
+install:
+- serialization
+- jsonapi
+config:
+  actions:
+    jsonapi.settings:
+      simpleConfigUpdate:
+        read_only: true
