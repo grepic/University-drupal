@@ -1,0 +1,58 @@
+types:
+  uni_campaign:
+    label: Campaign
+    label_plural: Ways to give
+    description: A fundraising campaign or way to give.
+    path: give
+    sort:
+      field: title
+      order: ASC
+    fields:
+      goal:
+        type: number
+        label: Goal
+        help: In dollars, without the $ sign.
+      raised:
+        type: number
+        label: Raised so far
+      donate_url:
+        type: url
+        label: Donate link
+        help: Your Classy, Givebutter, PayPal or bank page. Payments are never taken on this site.
+      monthly_url:
+        type: url
+        label: Monthly giving link
+        help: Recurring gifts on the same platform (Classy, Givebutter).
+      ends:
+        type: date
+        label: Campaign ends
+      tax_note:
+        type: text
+        label: Tax note
+  uni_sponsor:
+    label: Sponsor
+    label_plural: Sponsors & partners
+    description: A sponsor or partner recognized on the site.
+    path: sponsors
+    sort:
+      field: title
+      order: ASC
+    fields:
+      level:
+        type: select
+        label: Level
+        options:
+          presenting: Presenting
+          gold: Gold
+          silver: Silver
+          bronze: Bronze
+          partner: Community partner
+      website:
+        type: url
+        label: Website
+      logo:
+        type: image
+        label: Logo
+      order:
+        type: number
+        label: Order

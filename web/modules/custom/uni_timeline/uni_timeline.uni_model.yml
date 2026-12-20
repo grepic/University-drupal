@@ -1,0 +1,18 @@
+types:
+  uni_milestone:
+    label: Milestone
+    label_plural: Timeline
+    description: A milestone in the history of the organization.
+    path: history
+    sort:
+      field: year
+      order: ASC
+    fields:
+      year:
+        type: number
+        label: Year
+        required: true
+      date_label:
+        type: text
+        label: Date shown
+        help: Optional, e.g. "Spring 1998". Otherwise the year.

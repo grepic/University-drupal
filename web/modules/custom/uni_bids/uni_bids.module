@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * @file
+ * Closes open bids after their deadline.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
+
+/**
+ * Implements hook_cron().
+ */
+function uni_bids_cron(): void {
+  uni_bids_close_expired();
+}
+
+/**
+ * Sets status "closed" on open bids whose deadline has passed.
+ */
+function uni_bids_close_expired(): int {
+  $now = (new DrupalDateTime('now', 'UTC'))->format(DateTimeItemInterface::DATETIME_STORAGE_FORMAT);
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(FALSE)->condition('type', 'uni_bid')->condition('field_bid_status', 'open')->condition('field_bid_due', $now, '<')->execute();
+  foreach ($storage->loadMultiple($ids) as $node) {
+    $node->set('field_bid_status', 'closed')->save();
+  }
+  return count($ids);
+}

@@ -1,0 +1,786 @@
+{
+ "site": {
+  "name": "Northfield University",
+  "tagline": "Learn, discover, serve",
+  "description": "Northfield University is a fictional university used to show this template."
+ },
+ "features": [
+  "uni-news",
+  "uni-events",
+  "uni-departments",
+  "uni-directory",
+  "uni-forms",
+  "uni-search",
+  "uni-seo",
+  "uni-academics",
+  "uni-audiences",
+  "uni-calendar",
+  "uni-disclosures",
+  "uni-crm",
+  "uni-stats",
+  "uni-faq"
+ ],
+ "quick_links": [
+  {
+   "label": "Apply",
+   "url": "/services/apply/",
+   "icon": "apply"
+  },
+  {
+   "label": "Request info",
+   "url": "/request-information/",
+   "icon": "info"
+  },
+  {
+   "label": "Visit",
+   "url": "/services/visit-campus/",
+   "icon": "visit"
+  },
+  {
+   "label": "Find a program",
+   "url": "/find-a-program/",
+   "icon": "school"
+  },
+  {
+   "label": "Tuition & aid",
+   "url": "/departments/financial-aid/",
+   "icon": "pay"
+  },
+  {
+   "label": "Academic calendar",
+   "url": "/academic-calendar/",
+   "icon": "calendar"
+  },
+  {
+   "label": "Give",
+   "url": "/give/",
+   "icon": "give"
+  },
+  {
+   "label": "Check a request",
+   "url": "/request-status/",
+   "icon": "search"
+  }
+ ],
+ "items": [
+  {
+   "type": "uni_department",
+   "slug": "admissions",
+   "title": "Office of Admissions",
+   "summary": "Visits, applications and decisions for first-year, transfer and graduate students.",
+   "fields": {
+    "email": "admissions@example.edu",
+    "phone": "(555) 020-1000",
+    "hours": "Mon–Fri 8:00 a.m. – 5:00 p.m."
+   }
+  },
+  {
+   "type": "uni_department",
+   "slug": "registrar",
+   "title": "Office of the Registrar",
+   "summary": "Registration, transcripts, the academic calendar and enrollment verification.",
+   "fields": {
+    "email": "registrar@example.edu",
+    "phone": "(555) 020-1000",
+    "hours": "Mon–Fri 8:00 a.m. – 5:00 p.m."
+   }
+  },
+  {
+   "type": "uni_department",
+   "slug": "financial-aid",
+   "title": "Student Financial Aid",
+   "summary": "Scholarships, grants, loans, work-study and the cost of attendance.",
+   "fields": {
+    "email": "financial-aid@example.edu",
+    "phone": "(555) 020-1000",
+    "hours": "Mon–Fri 8:00 a.m. – 5:00 p.m."
+   }
+  },
+  {
+   "type": "uni_department",
+   "slug": "student-affairs",
+   "title": "Student Affairs",
+   "summary": "Housing, health and counseling, clubs and student life.",
+   "fields": {
+    "email": "student-affairs@example.edu",
+    "phone": "(555) 020-1000",
+    "hours": "Mon–Fri 8:00 a.m. – 5:00 p.m."
+   }
+  },
+  {
+   "type": "uni_service",
+   "slug": "apply",
+   "title": "Apply",
+   "summary": "Start your application for fall or spring.",
+   "fields": {
+    "department": "@admissions",
+    "icon": "apply"
+   },
+   "terms": {
+    "uni_audience": [
+     "Future students",
+     "Transfer students",
+     "Graduate students"
+    ]
+   }
+  },
+  {
+   "type": "uni_service",
+   "slug": "request-information-service",
+   "title": "Request information",
+   "summary": "Tell us what you want to study and we will send details.",
+   "fields": {
+    "department": "@admissions",
+    "icon": "info"
+   },
+   "terms": {
+    "uni_audience": [
+     "Future students",
+     "Adult learners"
+    ]
+   }
+  },
+  {
+   "type": "uni_service",
+   "slug": "visit-campus",
+   "title": "Visit campus",
+   "summary": "Tours run weekdays and most Saturdays.",
+   "fields": {
+    "department": "@admissions",
+    "icon": "visit"
+   },
+   "terms": {
+    "uni_audience": [
+     "Future students",
+     "Parents & families"
+    ]
+   }
+  },
+  {
+   "type": "uni_service",
+   "slug": "register-for-classes",
+   "title": "Register for classes",
+   "summary": "Registration dates, holds and how to add or drop a class.",
+   "fields": {
+    "department": "@registrar",
+    "icon": "calendar"
+   },
+   "terms": {
+    "uni_audience": [
+     "Current students"
+    ]
+   }
+  },
+  {
+   "type": "uni_service",
+   "slug": "order-a-transcript",
+   "title": "Order a transcript",
+   "summary": "Official transcripts, electronic or paper.",
+   "fields": {
+    "department": "@registrar",
+    "icon": "documents"
+   },
+   "terms": {
+    "uni_audience": [
+     "Current students",
+     "Alumni"
+    ]
+   }
+  },
+  {
+   "type": "uni_service",
+   "slug": "pay-tuition",
+   "title": "Pay tuition",
+   "summary": "Payment plans, due dates and ways to pay.",
+   "fields": {
+    "department": "@financial-aid",
+    "icon": "pay"
+   },
+   "terms": {
+    "uni_audience": [
+     "Current students",
+     "Parents & families"
+    ]
+   }
+  },
+  {
+   "type": "uni_degree",
+   "slug": "biology-bs",
+   "title": "Biology",
+   "summary": "Sample B.S. program at a fictional university.",
+   "fields": {
+    "level": "bachelor",
+    "format": "on_campus",
+    "award": "B.S.",
+    "duration": "Sample",
+    "apply_url": "https://apply.example.edu",
+    "info_url": "/request-information/?program=biology-bs",
+    "visit_url": "/services/visit-campus/"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Arts & Sciences"
+    ],
+    "uni_interest": [
+     "Science & technology"
+    ],
+    "uni_campus": [
+     "Main campus"
+    ],
+    "uni_audience": [
+     "Future students"
+    ]
+   }
+  },
+  {
+   "type": "uni_degree",
+   "slug": "business-administration-mba",
+   "title": "Business Administration",
+   "summary": "Sample MBA program at a fictional university.",
+   "fields": {
+    "level": "master",
+    "format": "hybrid",
+    "award": "MBA",
+    "duration": "Sample",
+    "apply_url": "https://apply.example.edu",
+    "info_url": "/request-information/?program=business-administration-mba",
+    "visit_url": "/services/visit-campus/",
+    "deadline": "today+40"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Business"
+    ],
+    "uni_interest": [
+     "Business"
+    ],
+    "uni_campus": [
+     "Main campus"
+    ],
+    "uni_audience": [
+     "Future students"
+    ]
+   }
+  },
+  {
+   "type": "uni_degree",
+   "slug": "nursing-bsn",
+   "title": "Nursing",
+   "summary": "Sample BSN program at a fictional university.",
+   "fields": {
+    "level": "bachelor",
+    "format": "on_campus",
+    "award": "BSN",
+    "duration": "Sample",
+    "apply_url": "https://apply.example.edu",
+    "info_url": "/request-information/?program=nursing-bsn",
+    "visit_url": "/services/visit-campus/"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Health"
+    ],
+    "uni_interest": [
+     "Health"
+    ],
+    "uni_campus": [
+     "Main campus"
+    ],
+    "uni_audience": [
+     "Future students"
+    ]
+   }
+  },
+  {
+   "type": "uni_degree",
+   "slug": "juris-doctor",
+   "title": "Juris Doctor",
+   "summary": "Sample JD program at a fictional university.",
+   "fields": {
+    "level": "professional",
+    "format": "on_campus",
+    "award": "JD",
+    "duration": "Sample",
+    "apply_url": "https://apply.example.edu",
+    "info_url": "/request-information/?program=juris-doctor",
+    "visit_url": "/services/visit-campus/",
+    "deadline": "today+70"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Law"
+    ],
+    "uni_interest": [
+     "Law & policy"
+    ],
+    "uni_campus": [
+     "Main campus"
+    ],
+    "uni_audience": [
+     "Future students"
+    ]
+   }
+  },
+  {
+   "type": "uni_degree",
+   "slug": "data-analytics-certificate",
+   "title": "Data Analytics",
+   "summary": "Sample Graduate certificate program at a fictional university.",
+   "fields": {
+    "level": "certificate",
+    "format": "online",
+    "award": "Graduate certificate",
+    "duration": "Sample",
+    "apply_url": "https://apply.example.edu",
+    "info_url": "/request-information/?program=data-analytics-certificate",
+    "visit_url": "/services/visit-campus/"
+   },
+   "terms": {
+    "uni_school": [
+     "Graduate School"
+    ],
+    "uni_interest": [
+     "Science & technology"
+    ],
+    "uni_campus": [
+     "Online"
+    ],
+    "uni_audience": [
+     "Future students"
+    ]
+   }
+  },
+  {
+   "type": "uni_course",
+   "title": "BIO 101 Principles of Biology",
+   "fields": {
+    "code": "BIO 101",
+    "credits": 3,
+    "terms": "Fall, Spring"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Arts & Sciences"
+    ]
+   }
+  },
+  {
+   "type": "uni_course",
+   "title": "MBA 610 Managerial Finance",
+   "fields": {
+    "code": "MBA 610",
+    "credits": 3,
+    "terms": "Fall, Spring"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Business"
+    ]
+   }
+  },
+  {
+   "type": "uni_course",
+   "title": "LAW 501 Civil Procedure",
+   "fields": {
+    "code": "LAW 501",
+    "credits": 3,
+    "terms": "Fall, Spring"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Law"
+    ]
+   }
+  },
+  {
+   "type": "uni_course",
+   "title": "DAT 520 Applied Statistics",
+   "fields": {
+    "code": "DAT 520",
+    "credits": 3,
+    "terms": "Fall, Spring"
+   },
+   "terms": {
+    "uni_school": [
+     "Graduate School"
+    ]
+   }
+  },
+  {
+   "type": "uni_person",
+   "slug": "dr-ana-reyes",
+   "title": "Dr. Ana Reyes",
+   "fields": {
+    "job_title": "Professor of Biology",
+    "email": "dr-ana-reyes@example.edu",
+    "profile_type": "faculty",
+    "media_expert": true,
+    "office_hours": "Tue 2–4 p.m."
+   },
+   "terms": {
+    "uni_expertise": [
+     "Climate",
+     "Ecology"
+    ]
+   }
+  },
+  {
+   "type": "uni_person",
+   "slug": "prof-sam-okafor",
+   "title": "Prof. Sam Okafor",
+   "fields": {
+    "job_title": "Associate Professor of Law",
+    "email": "prof-sam-okafor@example.edu",
+    "profile_type": "faculty",
+    "media_expert": true,
+    "office_hours": "Tue 2–4 p.m."
+   },
+   "terms": {
+    "uni_expertise": [
+     "Constitutional law"
+    ]
+   }
+  },
+  {
+   "type": "uni_person",
+   "slug": "dr-lee-chen",
+   "title": "Dr. Lee Chen",
+   "fields": {
+    "job_title": "Assistant Professor of Business",
+    "email": "dr-lee-chen@example.edu",
+    "profile_type": "faculty",
+    "media_expert": false,
+    "office_hours": "Tue 2–4 p.m."
+   },
+   "terms": {
+    "uni_expertise": [
+     "Finance"
+    ]
+   }
+  },
+  {
+   "type": "uni_center",
+   "title": "Community Legal Clinic",
+   "summary": "Students represent clients under faculty supervision.",
+   "fields": {
+    "director": "@prof-sam-okafor",
+    "location": "Law Building, Room 100",
+    "email": "clinic@example.edu"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Law"
+    ]
+   }
+  },
+  {
+   "type": "uni_center",
+   "title": "Center for River Ecology",
+   "summary": "Research on rivers and wetlands.",
+   "fields": {
+    "director": "@dr-ana-reyes",
+    "location": "Science Hall"
+   },
+   "terms": {
+    "uni_school": [
+     "College of Arts & Sciences"
+    ]
+   }
+  },
+  {
+   "type": "uni_term_date",
+   "title": "Classes begin",
+   "fields": {
+    "date": "today+20",
+    "category": "classes"
+   },
+   "terms": {
+    "uni_term": [
+     "Spring"
+    ]
+   }
+  },
+  {
+   "type": "uni_term_date",
+   "title": "Last day to add a class",
+   "fields": {
+    "date": "today+27",
+    "category": "registration"
+   },
+   "terms": {
+    "uni_term": [
+     "Spring"
+    ]
+   }
+  },
+  {
+   "type": "uni_term_date",
+   "title": "Spring break",
+   "fields": {
+    "date": "today+75",
+    "category": "holiday",
+    "end": "today+79"
+   },
+   "terms": {
+    "uni_term": [
+     "Spring"
+    ]
+   }
+  },
+  {
+   "type": "uni_term_date",
+   "title": "Final exams",
+   "fields": {
+    "date": "today+130",
+    "category": "exams",
+    "end": "today+135"
+   },
+   "terms": {
+    "uni_term": [
+     "Spring"
+    ]
+   }
+  },
+  {
+   "type": "uni_term_date",
+   "title": "Commencement",
+   "fields": {
+    "date": "today+140",
+    "category": "commencement"
+   },
+   "terms": {
+    "uni_term": [
+     "Spring"
+    ]
+   }
+  },
+  {
+   "type": "uni_term_date",
+   "title": "Fall registration opens",
+   "fields": {
+    "date": "today+100",
+    "category": "registration"
+   },
+   "terms": {
+    "uni_term": [
+     "Fall"
+    ]
+   }
+  },
+  {
+   "type": "uni_disclosure",
+   "title": "Consumer information (HEA)",
+   "summary": "Sample entry.",
+   "fields": {
+    "kind": "consumer_info",
+    "updated": "today-30",
+    "review_by": "today+300",
+    "url": "https://example.edu/sample"
+   }
+  },
+  {
+   "type": "uni_disclosure",
+   "title": "Net price calculator",
+   "summary": "Sample entry.",
+   "fields": {
+    "kind": "cost_attendance",
+    "updated": "today-30",
+    "review_by": "today+300",
+    "url": "https://example.edu/sample"
+   }
+  },
+  {
+   "type": "uni_disclosure",
+   "title": "Annual Security and Fire Safety Report",
+   "summary": "Sample entry.",
+   "fields": {
+    "kind": "clery",
+    "updated": "today-30",
+    "review_by": "today+300",
+    "url": "https://example.edu/sample"
+   }
+  },
+  {
+   "type": "uni_disclosure",
+   "title": "Title IX policy and coordinator",
+   "summary": "Sample entry.",
+   "fields": {
+    "kind": "title_ix",
+    "updated": "today-30",
+    "review_by": "today+300",
+    "url": "https://example.edu/sample"
+   }
+  },
+  {
+   "type": "uni_disclosure",
+   "title": "Accreditation",
+   "summary": "Sample entry.",
+   "fields": {
+    "kind": "accreditation",
+    "updated": "today-30",
+    "review_by": "today+300",
+    "url": "https://example.edu/sample"
+   }
+  },
+  {
+   "type": "uni_disclosure",
+   "title": "ABA required disclosures",
+   "summary": "Sample entry.",
+   "fields": {
+    "kind": "aba_509",
+    "updated": "today-30",
+    "review_by": "today+300",
+    "url": "https://example.edu/sample"
+   }
+  },
+  {
+   "type": "uni_form",
+   "slug": "request-information-form",
+   "title": "Request information",
+   "body": "",
+   "fields": {
+    "spec": "text | First name | required\ntext | Last name | required\nemail | Email | required\ntel | Phone\nselect | Program | required | Biology, Business Administration, Nursing, Juris Doctor, Data Analytics, Not sure yet\nselect | Start term | optional | Fall, Spring, Summer\nselect | I am a | required | Future first-year student, Transfer student, Graduate student, Adult learner, Parent or family member",
+    "recipients": "admissions@example.edu",
+    "crm": true,
+    "track": true
+   }
+  },
+  {
+   "type": "uni_form",
+   "slug": "visit-request-form",
+   "title": "Plan a visit",
+   "body": "",
+   "fields": {
+    "spec": "text | Name | required\nemail | Email | required\ndate | Preferred date | required\nnumber | Number of guests\ntextarea | Anything we should know",
+    "recipients": "admissions@example.edu"
+   }
+  },
+  {
+   "type": "page",
+   "slug": "request-information",
+   "title": "Request information",
+   "body": "<p>Tell us a little about you and what you want to study. An admissions counselor will send program details and deadlines.</p>",
+   "fields": {
+    "form": "@request-information-form"
+   }
+  },
+  {
+   "type": "page",
+   "slug": "find-a-program",
+   "title": "Find a program",
+   "body": "<p>Search degrees and certificates by level, format, college, interest and campus.</p><p>[uni_program_finder]</p>"
+  },
+  {
+   "type": "page",
+   "slug": "consumer-information",
+   "title": "Consumer information",
+   "body": "<p>Information the university publishes for students and families, as federal and state law require.</p><p>[uni_disclosures]</p>"
+  },
+  {
+   "type": "page",
+   "slug": "find-an-expert",
+   "title": "Find an expert",
+   "body": "<p>Faculty who talk to reporters about their research.</p><p>[uni_experts]</p>"
+  },
+  {
+   "type": "uni_news",
+   "title": "New nursing simulation lab opens",
+   "summary": "Students practice care in a full hospital ward replica. (Sample news)",
+   "terms": {
+    "uni_audience": [
+     "Current students"
+    ]
+   }
+  },
+  {
+   "type": "uni_news",
+   "title": "Spring registration is open",
+   "summary": "Check your registration time in the student portal. (Sample news)",
+   "terms": {
+    "uni_audience": [
+     "Current students"
+    ]
+   }
+  },
+  {
+   "type": "uni_news",
+   "title": "Law clinic helps 200 families",
+   "summary": "Sample impact story.",
+   "terms": {
+    "uni_audience": [
+     "Current students"
+    ]
+   }
+  },
+  {
+   "type": "uni_event",
+   "title": "Open house",
+   "summary": "Tours, info sessions and lunch with students.",
+   "fields": {
+    "start": "today+12 09:00",
+    "end": "today+12 14:00",
+    "location": "Student Union"
+   },
+   "terms": {
+    "uni_audience": [
+     "Future students",
+     "Parents & families"
+    ]
+   }
+  },
+  {
+   "type": "uni_event",
+   "title": "Career fair",
+   "summary": "Over 80 employers.",
+   "fields": {
+    "start": "today+25 11:00",
+    "location": "Recreation Center"
+   },
+   "terms": {
+    "uni_audience": [
+     "Current students",
+     "Alumni"
+    ]
+   }
+  },
+  {
+   "type": "uni_stat",
+   "title": "students",
+   "fields": {
+    "value": "14,200",
+    "order": 1
+   }
+  },
+  {
+   "type": "uni_stat",
+   "title": "degree programs",
+   "fields": {
+    "value": "120",
+    "order": 2
+   }
+  },
+  {
+   "type": "uni_stat",
+   "title": "employed or in graduate school within a year (sample)",
+   "fields": {
+    "value": "94%",
+    "order": 3
+   }
+  },
+  {
+   "type": "uni_faq",
+   "title": "When are applications due?",
+   "body": "<p>Sample answer.</p>"
+  },
+  {
+   "type": "uni_faq",
+   "title": "How much does it cost to attend?",
+   "body": "<p>Sample answer.</p>"
+  },
+  {
+   "type": "uni_faq",
+   "title": "How do I get my transcript?",
+   "body": "<p>Sample answer.</p>"
+  }
+ ]
+}

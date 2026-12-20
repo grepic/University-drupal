@@ -1,0 +1,70 @@
+<?php
+
+/**
+ * @file
+ * Required disclosures hub and review reminders.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Render\Markup;
+
+/**
+ * Disclosure node ids past their review date.
+ */
+function uni_disclosures_overdue(string $today = ''): array {
+  $today = $today ?: (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d');
+  return array_values(\Drupal::entityQuery('node')->accessCheck(FALSE)->condition('type', 'uni_disclosure')->exists('field_disclosure_review_by')->condition('field_disclosure_review_by', $today, '<')->execute());
+}
+
+/**
+ * The hub, grouped by requirement in a fixed order.
+ */
+function uni_disclosures_build(): array {
+  $cache = ['tags' => ['node_list:uni_disclosure']];
+  $defs = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', 'uni_disclosure');
+  $kinds = isset($defs['field_disclosure_kind']) ? (array) $defs['field_disclosure_kind']->getSetting('allowed_values') : [];
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'uni_disclosure')->condition('status', 1)->sort('title')->range(0, 200)->execute();
+  $by = [];
+  foreach ($storage->loadMultiple($ids) as $n) {
+    $by[(string) $n->get('field_disclosure_kind')->value][] = $n;
+  }
+  $html = '<div class="uni-disclosures">';
+  foreach ($kinds as $kind => $label) {
+    if (empty($by[$kind])) {
+      continue;
+    }
+    $html .= '<h2>' . Html::escape((string) $label) . '</h2><ul>';
+    foreach ($by[$kind] as $n) {
+      $file = $n->get('field_disclosure_file')->entity;
+      $uri = (string) $n->get('field_disclosure_url')->uri;
+      $href = $file ? $file->createFileUrl() : (str_starts_with($uri, 'https://') ? $uri : $n->toUrl()->toString());
+      $updated = (string) $n->get('field_disclosure_updated')->value;
+      $html .= '<li><a href="' . Html::escape($href) . '">' . Html::escape((string) $n->label()) . '</a>' . ($updated ? ' <span class="uni-meta">' . Html::escape((string) t('Updated @date', ['@date' => (new \DateTimeImmutable($updated . ' 12:00'))->format('M j, Y')])) . '</span>' : '') . '</li>';
+    }
+    $html .= '</ul>';
+  }
+  return ['#markup' => Markup::create($html . '</div>'), '#cache' => $cache];
+}
+
+/**
+ * Implements hook_uni_shortcode().
+ */
+function uni_disclosures_uni_shortcode(string $name): ?array {
+  return $name === 'uni_disclosures' ? uni_disclosures_build() : NULL;
+}
+
+/**
+ * Implements hook_page_top(): reminds editors about disclosures past their review date.
+ */
+function uni_disclosures_page_top(array &$page_top): void {
+  if (!\Drupal::service('router.admin_context')->isAdminRoute() || !\Drupal::currentUser()->hasPermission('access content overview')) {
+    return;
+  }
+  $late = uni_disclosures_overdue();
+  if ($late) {
+    \Drupal::messenger()->addWarning(\Drupal::translation()->formatPlural(count($late), '1 required disclosure is past its review date.', '@count required disclosures are past their review date.'));
+  }
+}

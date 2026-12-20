@@ -1,0 +1,8 @@
+name: University Events
+type: module
+description: Events calendar with upcoming listing and iCalendar feed.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Content

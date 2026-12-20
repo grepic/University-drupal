@@ -1,0 +1,93 @@
+<?php
+
+/**
+ * @file
+ * Online forms: shows the form on the form's own page and emails submissions.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\uni_forms\Form\UniForm;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ */
+function uni_forms_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() === 'uni_form' && $view_mode === 'full') {
+    $build['uni_form'] = \Drupal::formBuilder()->getForm(UniForm::class, $node);
+    $build['uni_form']['#weight'] = 100;
+  }
+}
+
+/**
+ * Implements hook_mail().
+ */
+function uni_forms_mail(string $key, array &$message, array $params): void {
+  if ($key === 'submission') {
+    $message['subject'] = (string) t('New submission: @form', ['@form' => $params['form']]);
+    $message['body'] = $params['lines'];
+  }
+  elseif ($key === 'received') {
+    $message['subject'] = (string) t('We received your request @ref', ['@ref' => $params['ref']]);
+    $message['body'] = [(string) t('Thank you. We received your @form.', ['@form' => $params['form']]), '', (string) t('Reference number: @ref', ['@ref' => $params['ref']]), (string) t('Check the status: @url', ['@url' => $params['url']])];
+  }
+  elseif ($key === 'status') {
+    $message['subject'] = (string) t('Request @ref: @status', ['@ref' => $params['ref'], '@status' => $params['status']]);
+    $message['body'] = [(string) t('Your request @ref is now: @status.', ['@ref' => $params['ref'], '@status' => $params['status']]), '', (string) t('Check the status: @url', ['@url' => $params['url']])];
+  }
+  elseif ($key === 'approved') {
+    $message['subject'] = (string) t('Approved: @title', ['@title' => $params['title']]);
+    $message['body'] = [$params['text'], $params['url']];
+  }
+}
+
+/**
+ * Implements hook_entity_view_alter() for node: a "Form" field shows that form under the page.
+ */
+function uni_forms_node_view_alter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+  if ($build['#view_mode'] !== 'full' || in_array($node->bundle(), ['uni_form', 'uni_form_entry'], TRUE)) {
+    return;
+  }
+  $short = preg_replace('/^uni_/', '', $node->bundle());
+  $name = substr('field_' . $short . '_form', 0, 32);
+  if ($node->hasField($name) && ($form = $node->get($name)->entity) instanceof NodeInterface && $form->isPublished()) {
+    $build['uni_linked_form'] = ['#weight' => 90, 'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $form->label()], 'form' => \Drupal::formBuilder()->getForm(UniForm::class, $form, $node)];
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for node: tells residents about status changes
+ * of tracked requests, and people who asked when their booking or suggestion is approved.
+ */
+function uni_forms_node_update(NodeInterface $node): void {
+  $lang = \Drupal::languageManager()->getDefaultLanguage()->getId();
+  $mail = \Drupal::service('plugin.manager.mail');
+  $original = $node->original ?? NULL;
+  if ($node->bundle() === 'uni_form_entry' && $original instanceof NodeInterface && $node->hasField('field_form_entry_ref')) {
+    $old = (string) $original->get('field_form_entry_status')->value;
+    $new = (string) $node->get('field_form_entry_status')->value;
+    $ref = (string) $node->get('field_form_entry_ref')->value;
+    $email = (string) \Drupal::keyValue('uni_forms_email')->get((string) $node->id(), '');
+    if ($old !== $new && $ref !== '' && $email !== '') {
+      $labels = $node->getFieldDefinition('field_form_entry_status')->getFieldStorageDefinition()->getSetting('allowed_values');
+      $mail->mail('uni_forms', 'status', $email, $lang, ['ref' => $ref, 'status' => (string) ($labels[$new] ?? $new), 'url' => \Drupal\uni_forms\Processor::statusUrl($ref)]);
+    }
+    return;
+  }
+  if ($original instanceof NodeInterface && !$original->isPublished() && $node->isPublished()) {
+    $store = \Drupal::keyValue('uni_forms_requester');
+    $email = (string) $store->get((string) $node->id(), '');
+    if ($email === '') {
+      return;
+    }
+    $facility = $node->hasField('field_booking_facility') ? $node->get('field_booking_facility')->entity : NULL;
+    $text = $facility
+      ? (string) t('Your booking of @place on @when is confirmed.', ['@place' => $facility->label(), '@when' => str_replace('T', ' ', substr((string) $node->get('field_booking_start')->value, 0, 16))])
+      : (string) t('Thank you. What you sent us is now on the website.');
+    $url = ($facility ?? $node)->toUrl('canonical', ['absolute' => TRUE])->toString();
+    $mail->mail('uni_forms', 'approved', $email, $lang, ['title' => $node->label(), 'text' => $text, 'url' => $url]);
+    $store->delete((string) $node->id());
+  }
+}

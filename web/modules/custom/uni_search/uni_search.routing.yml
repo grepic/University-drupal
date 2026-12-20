@@ -1,0 +1,21 @@
+uni_search.api:
+  path: '/api/uni/search'
+  defaults:
+    _controller: '\Drupal\uni_search\Controller\SearchController::api'
+  requirements:
+    _permission: 'access content'
+  options:
+    _format: json
+uni_search.llms:
+  path: '/llms.txt'
+  defaults:
+    _controller: '\Drupal\uni_search\Controller\SearchController::llms'
+  requirements:
+    _permission: 'access content'
+uni_search.report:
+  path: '/admin/reports/uni-search'
+  defaults:
+    _controller: '\Drupal\uni_search\Controller\SearchController::report'
+    _title: 'Search report'
+  requirements:
+    _permission: 'access site reports'

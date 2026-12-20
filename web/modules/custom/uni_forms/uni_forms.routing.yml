@@ -1,0 +1,44 @@
+uni_forms.fill:
+  path: '/form/{node}'
+  defaults:
+    _form: '\Drupal\uni_forms\Form\UniForm'
+    _title_callback: '\Drupal\uni_forms\Form\UniForm::title'
+  requirements:
+    _entity_access: 'node.view'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: entity:node
+uni_forms.api:
+  path: '/api/uni/forms/{node}'
+  methods: [GET, POST]
+  defaults:
+    _controller: '\Drupal\uni_forms\Controller\ApiController::handle'
+  requirements:
+    _entity_access: 'node.view'
+    node: \d+
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: entity:node
+uni_forms.status:
+  path: '/request-status'
+  defaults:
+    _controller: '\Drupal\uni_forms\Controller\StatusController::page'
+    _title: 'Check a request'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+uni_forms.status_api:
+  path: '/api/uni/requests/{ref}'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\uni_forms\Controller\ApiController::status'
+  requirements:
+    _access: 'TRUE'
+    ref: '\d{1,10}-[A-Za-z0-9]{4}'
+  options:
+    no_cache: TRUE

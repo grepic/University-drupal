@@ -1,0 +1,16 @@
+types:
+  uni_faq:
+    label: Question
+    label_plural: FAQ
+    description: Frequently asked questions.
+    path: faq
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - uni_faq_topic
+    fields: {}
+vocabularies:
+  uni_faq_topic:
+    label: FAQ topics
+    terms: []

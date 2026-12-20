@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * Updates for uni_donations.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds monthly giving and sponsors to existing sites.
+ */
+function uni_donations_update_11001(): void {
+  \Drupal::service('uni_core.model')->install('uni_donations');
+}

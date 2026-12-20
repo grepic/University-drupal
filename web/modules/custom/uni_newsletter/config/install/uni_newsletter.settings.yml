@@ -1,0 +1,4 @@
+lists: "news | News and announcements\nevents | Events\nmeetings | Meeting agendas\nalerts | Emergency alerts"
+webhook: ''
+notify: "uni_news = news\nuni_event = events\nuni_meeting = meetings\nuni_alert = alerts"
+send: false

@@ -1,0 +1,8 @@
+name: University Required Disclosures
+type: module
+description: 'One hub for the information colleges must publish: consumer information (HEA), Clery report, Title IX, net price calculator, cost of attendance, accreditation, state authorization, financial value transparency, ABA 509, FERPA, privacy and accessibility, with the date each was updated and a reminder after its review date. [uni_disclosures] shows the hub.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Content

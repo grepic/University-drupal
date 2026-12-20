@@ -1,0 +1,205 @@
+types:
+  uni_degree:
+    label: Degree program
+    label_plural: Degrees & programs
+    description: A degree, certificate or program of study.
+    path: degrees
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - uni_school
+    - uni_subject
+    - uni_interest
+    - uni_campus
+    fields:
+      level:
+        type: select
+        label: Level
+        options:
+          certificate: Certificate
+          associate: Associate
+          bachelor: Bachelor's
+          master: Master's
+          doctoral: Doctoral
+          professional: Professional (JD, MD)
+          joint: Joint degree
+      award:
+        type: text
+        label: Degree awarded
+        help: E.g. JD, LL.M., M.S.
+      format:
+        type: select
+        label: Format
+        options:
+          on_campus: On campus
+          online: Online
+          hybrid: Hybrid
+      duration:
+        type: text
+        label: Length
+      credits:
+        type: number
+        label: Credit hours
+      starts:
+        type: text
+        label: Start terms
+      tuition:
+        type: text
+        label: Tuition
+      requirements:
+        type: textarea
+        label: Admission requirements
+      outcomes:
+        type: textarea
+        label: Career outcomes
+      apply_url:
+        type: url
+        label: Apply
+      info_url:
+        type: url
+        label: Request information
+      visit_url:
+        type: url
+        label: Visit
+      contact:
+        type: email
+        label: Admissions contact
+      catalog_url:
+        type: url
+        label: Catalog page
+        help: Link to the program in the academic catalog (Acalog, Coursedog, CourseLeaf).
+      deadline:
+        type: date
+        label: Next application deadline
+  uni_course:
+    label: Course
+    label_plural: Course catalog
+    description: A course in the catalog.
+    path: courses
+    sort:
+      field: code
+      order: ASC
+    vocabularies:
+    - uni_school
+    - uni_subject
+    - uni_campus
+    fields:
+      code:
+        type: text
+        label: Course number
+        required: true
+      credits:
+        type: number
+        label: Credits
+      prerequisites:
+        type: text
+        label: Prerequisites
+      terms:
+        type: text
+        label: Offered
+      instructor:
+        type: post
+        label: Instructor
+        bundle: uni_person
+      format:
+        type: select
+        label: Format
+        options:
+          lecture: Lecture
+          seminar: Seminar
+          clinic: Clinic
+          online: Online
+          externship: Externship
+  uni_center:
+    label: Center or clinic
+    label_plural: Centers & clinics
+    description: A research center, institute or clinic.
+    path: centers
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - uni_school
+    - uni_campus
+    fields:
+      director:
+        type: post
+        label: Director
+        bundle: uni_person
+      location:
+        type: text
+        label: Location
+      email:
+        type: email
+        label: Email
+      phone:
+        type: tel
+        label: Phone
+      website:
+        type: url
+        label: Website
+      apply_url:
+        type: url
+        label: Apply or get help
+        help: For clinics that take clients or students.
+vocabularies:
+  uni_school:
+    label: Colleges & schools
+    terms:
+    - College of Arts & Sciences
+    - College of Business
+    - College of Law
+    - Graduate School
+  uni_subject:
+    label: Subject areas
+  uni_interest:
+    label: Areas of interest
+    terms:
+    - Business
+    - Education
+    - Health
+    - Law & policy
+    - Arts & humanities
+    - Science & technology
+    - Social sciences
+  uni_campus:
+    label: Campuses & locations
+    terms:
+    - Main campus
+    - Online
+  uni_expertise:
+    label: Expertise (for Find an expert)
+extend:
+  uni_person:
+    vocabularies:
+    - uni_school
+    - uni_subject
+    - uni_expertise
+    fields:
+      profile_type:
+        type: select
+        label: Profile type
+        options:
+          faculty: Faculty
+          adjunct: Adjunct faculty
+          emeritus: Emeritus
+          staff: Staff
+      expertise:
+        type: textarea
+        label: Areas of expertise
+      education:
+        type: textarea
+        label: Education
+      publications:
+        type: textarea
+        label: Selected publications
+      office_hours:
+        type: text
+        label: Office hours
+      media_expert:
+        type: checkbox
+        label: Available to talk to the media
+      cv:
+        type: attachment
+        label: CV (PDF)

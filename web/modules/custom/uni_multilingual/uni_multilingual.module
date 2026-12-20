@@ -1,0 +1,120 @@
+<?php
+
+/**
+ * @file
+ * Makes every university content type translatable.
+ */
+
+declare(strict_types=1);
+
+use Drupal\block\Entity\Block;
+use Drupal\language\Entity\ConfigurableLanguage;
+use Drupal\language\Entity\ContentLanguageSettings;
+
+/**
+ * Turns on translation for uni_* bundles and their text fields.
+ */
+function uni_multilingual_enable_translation(): void {
+  $manager = \Drupal::service('content_translation.manager');
+  $fields = \Drupal::service('entity_field.manager');
+  foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $bundle => $type) {
+    if (!str_starts_with($bundle, 'uni_') || in_array($bundle, ['uni_form_entry'], TRUE)) {
+      continue;
+    }
+    $settings = ContentLanguageSettings::loadByEntityTypeBundle('node', $bundle);
+    $settings->setLanguageAlterable(TRUE)->setDefaultLangcode('site_default')->save();
+    $manager->setEnabled('node', $bundle, TRUE);
+    foreach ($fields->getFieldDefinitions('node', $bundle) as $name => $def) {
+      if (!str_starts_with($name, 'field_')) {
+        continue;
+      }
+      // Text is translated; dates, numbers, references and files are shared.
+      $translatable = in_array($def->getType(), ['string', 'string_long', 'text_long', 'link', 'list_string'], TRUE);
+      $config = $def->getConfig($bundle);
+      if ($config->isTranslatable() !== $translatable) {
+        $config->setTranslatable($translatable)->save();
+      }
+    }
+  }
+  foreach (\Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary')->loadMultiple() as $vid => $vocab) {
+    if (str_starts_with($vid, 'uni_')) {
+      ContentLanguageSettings::loadByEntityTypeBundle('taxonomy_term', $vid)->setLanguageAlterable(TRUE)->save();
+      $manager->setEnabled('taxonomy_term', $vid, TRUE);
+    }
+  }
+  \Drupal::service('router.builder')->setRebuildNeeded();
+}
+
+/**
+ * Places the language switcher in the default theme's header.
+ */
+function uni_multilingual_place_switcher(): void {
+  $theme = \Drupal::config('system.theme')->get('default');
+  $id = $theme . '_uni_language_switcher';
+  $regions = array_keys(system_region_list($theme));
+  if (Block::load($id) || !in_array('header', $regions, TRUE)) {
+    return;
+  }
+  Block::create([
+    'id' => $id,
+    'theme' => $theme,
+    'region' => 'header',
+    'plugin' => 'language_block:language_interface',
+    'settings' => ['label' => 'Language', 'label_display' => '0'],
+    'weight' => 10,
+    'dependencies' => ['enforced' => ['module' => ['uni_multilingual']]],
+  ])->save();
+}
+
+/**
+ * Adds a second language when the site has only one, makes content translatable and places the switcher.
+ */
+/**
+ * Makes sure the default language and the two system languages exist.
+ *
+ * A recipe installs Language in syncing mode, which skips creating them, and
+ * without them Drupal does not treat the site as multilingual: no language
+ * prefixes in URLs, so /de/… and /de/jsonapi/… return 404.
+ */
+function uni_multilingual_base_languages(): void {
+  $default = \Drupal::languageManager()->getDefaultLanguage()->getId();
+  if (!ConfigurableLanguage::load($default)) {
+    ConfigurableLanguage::createFromLangcode($default)->save();
+  }
+  foreach (['und' => ['Not specified', 2], 'zxx' => ['Not applicable', 3]] as $code => [$label, $weight]) {
+    if (!ConfigurableLanguage::load($code)) {
+      ConfigurableLanguage::create(['id' => $code, 'label' => $label, 'locked' => TRUE, 'weight' => $weight])->save();
+    }
+  }
+}
+
+function uni_multilingual_setup(): void {
+  uni_multilingual_base_languages();
+  // Spanish is the second language most US tenders ask for; add others in
+  // Configuration > Regional and language > Languages.
+  if (count(\Drupal::languageManager()->getLanguages()) < 2 && !ConfigurableLanguage::load('es')) {
+    ConfigurableLanguage::createFromLangcode('es')->save();
+  }
+  uni_multilingual_enable_translation();
+  uni_multilingual_place_switcher();
+  // Language prefixes in URLs need a container built for a multilingual site.
+  \Drupal::service('kernel')->invalidateContainer();
+}
+
+/**
+ * Implements hook_uni_models_built().
+ *
+ * Runs after a recipe, where hook_install() sees a syncing install.
+ */
+function uni_multilingual_uni_models_built(): void {
+  uni_multilingual_setup();
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_multilingual_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing && array_filter($modules, static fn($m) => str_starts_with($m, 'uni_') && $m !== 'uni_multilingual')) {
+    uni_multilingual_enable_translation();
+  }
+}

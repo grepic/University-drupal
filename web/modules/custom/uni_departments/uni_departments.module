@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * @file
+ * Departments and services: "I want to…" icon tiles and department calendars.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Url;
+use Drupal\uni_core\BlockPlacer;
+use Drupal\uni_core\Icons;
+use Drupal\node\NodeInterface;
+
+/**
+ * Quick links: the list set by a demo file or an editor (state uni_quick_links), else services with an icon.
+ *
+ * @return array<int,array{label:string,url:string,icon:string}>
+ */
+function uni_departments_quick_links(int $limit = 8): array {
+  $links = array_values(array_filter((array) \Drupal::state()->get('uni_quick_links', []), static fn($l) => is_array($l) && !empty($l['label']) && !empty($l['url'])));
+  if ($links) {
+    return array_slice($links, 0, $limit);
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'uni_service')->condition('status', 1)->exists('field_service_icon')->sort('title')->range(0, $limit)->execute();
+  $out = [];
+  foreach ($storage->loadMultiple($ids) as $n) {
+    $out[] = ['label' => (string) $n->label(), 'url' => $n->toUrl()->toString(), 'icon' => (string) $n->get('field_service_icon')->value];
+  }
+  return $out;
+}
+
+/**
+ * Render array of the icon tiles.
+ */
+function uni_departments_quick_links_build(): array {
+  $links = uni_departments_quick_links();
+  $cache = ['tags' => ['node_list:uni_service', 'uni_quick_links']];
+  if (!$links) {
+    return ['#cache' => $cache];
+  }
+  $html = '<nav class="uni-quick-links" aria-label="' . Html::escape((string) t('I want to')) . '"><ul>';
+  foreach ($links as $l) {
+    $url = str_starts_with($l['url'], '/') || str_starts_with($l['url'], 'https://') ? $l['url'] : '/' . ltrim($l['url'], '/');
+    $html .= '<li><a href="' . Html::escape($url) . '">' . Icons::svg((string) ($l['icon'] ?? 'info')) . '<span>' . Html::escape($l['label']) . '</span></a></li>';
+  }
+  $html .= '</ul></nav>';
+  return [
+    '#markup' => $html,
+    '#allowed_tags' => ['nav', 'ul', 'li', 'a', 'span', 'svg', 'path'],
+    '#cache' => $cache,
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node: department pages link to their own calendar.
+ */
+function uni_departments_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() !== 'uni_department' || $view_mode !== 'full' || !\Drupal::moduleHandler()->moduleExists('uni_events')) {
+    return;
+  }
+  $events = Url::fromUserInput('/events', ['query' => ['department' => $node->id()]])->toString();
+  $ics = Url::fromRoute('uni_events.ical', [], ['query' => ['department' => $node->id()]])->toString();
+  $build['uni_dept_calendar'] = [
+    '#weight' => 60,
+    '#markup' => '<p class="uni-dept-calendar"><a href="' . Html::escape($events) . '">' . t('Department calendar') . '</a> · <a href="' . Html::escape($ics) . '">' . t('Add to my calendar (.ics)') . '</a></p>',
+  ];
+}
+
+/**
+ * Implements hook_uni_models_built().
+ */
+function uni_departments_uni_models_built(): void {
+  BlockPlacer::place('uni_departments', 'uni_quick_links', 'highlighted', -10);
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_departments_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing && in_array('uni_departments', $modules, TRUE)) {
+    BlockPlacer::place('uni_departments', 'uni_quick_links', 'highlighted', -10);
+  }
+}

@@ -1,0 +1,6 @@
+services:
+  uni_redirects.subscriber:
+    class: Drupal\uni_redirects\EventSubscriber\NotFoundRedirect
+    arguments: ['@database']
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,79 @@
+types:
+  uni_form:
+    label: Online form
+    label_plural: Online forms
+    description: 'A form residents fill in on the site. Fields are defined one per line.'
+    fields:
+      spec:
+        type: textarea
+        label: Form fields
+        required: true
+        help: 'One field per line: type | label | required | options. Types: text, email, tel, number, date, textarea, select, radio, checkbox, file. Example: select | Request type | required | Pothole, Streetlight, Other'
+        hidden: true
+      recipients:
+        type: text
+        label: Send submissions to (emails, comma separated)
+        hidden: true
+      success:
+        type: textarea
+        label: Confirmation message
+        hidden: true
+      routing:
+        type: textarea
+        label: Send to a department by answer
+        help: 'One line per answer: "Pothole = streets@city.edu". The first matching answer decides; otherwise the list above gets it. For service requests (311).'
+        hidden: true
+      creates:
+        type: select
+        label: Also save each submission as a draft
+        help: 'For events, listings or businesses suggested by the public. Fields named like the content type''s fields (title, start, location…) fill the draft; staff publish it after review.'
+        options:
+          uni_event: Event
+          uni_news: News story
+          uni_person: Directory entry
+          uni_album: Story or media (oral history, alumni story)
+          uni_booking: Facility booking (on a facility page)
+        hidden: true
+      track:
+        type: checkbox
+        label: Give a reference number residents can track
+        help: 'For service requests (311), permits and complaints. The resident sees the number, gets it by email and can check the status at /request-status.'
+        hidden: true
+      limit:
+        type: number
+        label: Close after this many submissions
+        help: For class registrations and limited places. Leave empty for no limit.
+        hidden: true
+      full:
+        type: textarea
+        label: Message when full
+        hidden: true
+  uni_form_entry:
+    label: Form submission
+    label_plural: Form submissions
+    description: 'A submission of an online form. Kept unpublished.'
+    fields:
+      form:
+        type: post
+        label: Form
+        bundle: uni_form
+      status:
+        type: select
+        label: Status
+        options:
+          new: Received
+          in_progress: In progress
+          waiting: Waiting for information
+          done: Completed
+          closed: Closed
+      ref:
+        type: text
+        label: Reference number
+      data:
+        type: textarea
+        label: Answers
+      files:
+        type: attachment
+        label: Attached files
+        multiple: true
+        extensions: 'pdf jpg jpeg png gif heic webp doc docx xls xlsx txt csv'

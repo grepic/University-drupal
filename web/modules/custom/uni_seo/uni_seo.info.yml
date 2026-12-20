@@ -1,0 +1,9 @@
+name: University SEO
+type: module
+description: Meta description, Open Graph and schema.org JSON-LD (GovernmentOrganization,
+  Event, NewsArticle, JobPosting…) without extra modules.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Platform

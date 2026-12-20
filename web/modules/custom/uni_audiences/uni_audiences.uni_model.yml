@@ -1,0 +1,37 @@
+vocabularies:
+  uni_audience:
+    label: Audiences
+    terms:
+    - Future students
+    - Transfer students
+    - Graduate students
+    - Adult learners
+    - Military & veterans
+    - International students
+    - Current students
+    - Parents & families
+    - Alumni
+    - Faculty & staff
+    - Visitors
+extend:
+  page:
+    vocabularies:
+    - uni_audience
+  uni_service:
+    vocabularies:
+    - uni_audience
+  uni_news:
+    vocabularies:
+    - uni_audience
+  uni_event:
+    vocabularies:
+    - uni_audience
+  uni_degree:
+    vocabularies:
+    - uni_audience
+  uni_faq:
+    vocabularies:
+    - uni_audience
+  uni_document:
+    vocabularies:
+    - uni_audience

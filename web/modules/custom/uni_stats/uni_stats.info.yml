@@ -1,0 +1,9 @@
+name: University Facts & Figures
+type: module
+description: '"By the numbers" figures (population, students, acres of parks, graduates employed) shown as a band on the home page.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:block
+uni_group: Content

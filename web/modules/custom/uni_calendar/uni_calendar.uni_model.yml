@@ -1,0 +1,36 @@
+types:
+  uni_term_date:
+    label: Calendar date
+    label_plural: Academic calendar
+    description: A date or range in the academic calendar.
+    path: academic-calendar
+    sort:
+      field: date
+      order: ASC
+    vocabularies:
+    - uni_term
+    fields:
+      date:
+        type: date
+        label: Date
+        required: true
+      end:
+        type: date
+        label: Last day (for a range)
+      category:
+        type: select
+        label: Kind
+        options:
+          classes: Classes
+          registration: Registration
+          deadline: Deadline
+          holiday: Holiday or break
+          exams: Exams
+          commencement: Commencement
+vocabularies:
+  uni_term:
+    label: Terms
+    terms:
+    - Fall
+    - Spring
+    - Summer

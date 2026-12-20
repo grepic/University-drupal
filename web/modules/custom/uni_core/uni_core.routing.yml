@@ -1,0 +1,14 @@
+uni_core.features:
+  path: '/admin/config/uni'
+  defaults:
+    _controller: '\Drupal\uni_core\Controller\FeaturesController::list'
+    _title: 'University Site features'
+  requirements:
+    _permission: 'administer modules'
+uni_core.page_lookup:
+  path: '/api/uni/page'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\uni_core\Controller\PageLookupController::lookup'
+  requirements:
+    _permission: 'access content'

@@ -1,0 +1,9 @@
+name: University Facilities
+type: module
+description: 'Parks, shelters, community rooms and halls you can book: capacity, amenities, rates, hours, accessibility, virtual tour, rental packet, a map pin, the times already booked and a booking request form that refuses times already taken, or an outside booking link.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- uni_forms:uni_forms
+uni_group: Services

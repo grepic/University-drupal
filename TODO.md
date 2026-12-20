@@ -1,0 +1,49 @@
+# TODO – šablony pro weby univerzit (University-wordpress, University-drupal, University-next)
+
+Kontrolní seznam toho, co je hotové a co chybí. Platí pro všechny tři platformy.
+Odškrtávat průběžně. Konkrétní data ze zakázek sem nepatří (repozitáře jsou veřejné).
+Weby měst jsou v Gov-*, restaurace v Rest-*.
+
+Legenda: **WP** = University-wordpress, **D** = University-drupal, **N** = University-next.
+
+## 1. Funkce (moduly, které jdou zapnout a vypnout)
+
+### Hotovo
+- [x] Obory a programy s Apply / Request info / Visit, odkaz do katalogu, termín přihlášky – WP, D
+- [x] Vyhledávač programů: úroveň, forma, fakulta, oblast zájmu, kampus, klíčové slovo, bez JavaScriptu – WP, D
+- [x] Katalog předmětů, centra a kliniky, profily vyučujících, „Find an expert“ pro média – WP, D
+- [x] Navigace podle publika (budoucí, transfer, postgraduál, dospělí, vojáci, mezinárodní, současní studenti, rodiče, absolventi, zaměstnanci, návštěvníci) – WP, D
+- [x] Akademický kalendář po semestrech s odběrem .ics – WP, D
+- [x] Povinná zveřejnění (consumer information, Clery, Title IX, net price, akreditace, state authorization, ABA 509, FERPA) s datem aktualizace a upozorněním po termínu revize – WP, D
+- [x] Request information do CRM (Slate, Salesforce, HubSpot) s mapováním polí, programem a UTM; záznam chyb – WP, D
+- [x] SSO: OpenID Connect a Shibboleth / SAML / CAS přes webový server – WP, D
+- [x] Převzato ze společného základu: novinky, akce, služby pro studenty, adresář, dokumenty, zasedání rady, nákup (bids), FAQ, práce, formuláře s přílohami a sledováním, prostory k pronájmu, celoživotní vzdělávání, dary a sponzoři, média a orální historie, čísla, timeline, slidy, sociální sítě, newsletter, vícejazyčnost, GA4 se souhlasem, workflow, portál, přístupnost s týdenním skenem, llms.txt, přesměrování, demo soubor a import starého webu – WP, D
+
+### Chybí
+- [ ] Napojení katalogu přes API (Acalog, Coursedog, CourseLeaf) místo ručního zadávání předmětů – WP, D, N
+- [ ] Import akcí z Localist / Trumba / 25Live – WP, D, N
+- [ ] Kampusová mapa (Concept3D) a virtuální prohlídka (YouVisit) jako vložení se souhlasem – WP, D, N
+- [ ] Výstrahy z Rave / Everbridge (RSS nebo CAP feed) automaticky do banneru – WP, D, N
+- [ ] Podweby fakult s vlastními barvami a menu (WordPress multisite, Drupal Group nebo Domain) – WP, D
+- [ ] Kalkulačka nákladů a „cost of attendance“ tabulky podle bydliště a formy – WP, D, N
+- [ ] Příběhy studentů s filtrem podle programu – WP, D, N
+- [ ] Překlad rozhraní do španělštiny (.po, interface translation) – WP, D
+
+## 2. Testy a kvalita
+- [x] Unit a integrační testy WP (MySQL v CI), phpcs – WP
+- [x] Smoke test instalace z receptu (704 kontrol) – D
+- [ ] Vitest, build a kontrola stránek v CI – N
+- [ ] Automatický test přístupnosti (axe nebo Pa11y) a Lighthouse CI – WP, D, N
+- [ ] Playwright: vyhledávač programů, request information, přepnutí jazyka – WP, D, N
+
+## 3. Infrastruktura a provoz
+- [ ] Repozitáře přepnout na soukromé (jen Marek v nastavení GitHubu)
+- [ ] Hosting: Pantheon nebo Acquia (Drupal), WP VIP nebo Pantheon (WordPress), Vercel nebo Node v Dockeru (Next); nebo u univerzity
+- [ ] Dev, test, live a nasazení z GitHub Actions
+- [ ] Vyplněný HECVAT Lite a VPAT/ACR po auditu (podklady v docs/)
+- [ ] Zálohy, monitoring, Sentry, runbook předání
+- [ ] Dependabot (otevírá automatické PR, proto až na Markovo ano)
+
+## 4. Obchod a nabídky
+- [ ] Koncepční demo podle plného zadání FSU ITN 6862-6 (zadání je za přihlášením v JAGGAERu)
+- [ ] Ceník a SLA pro univerzitní nabídky

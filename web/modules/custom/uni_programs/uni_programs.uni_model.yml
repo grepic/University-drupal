@@ -1,0 +1,57 @@
+types:
+  uni_program:
+    label: Program
+    label_plural: Programs & classes
+    description: A class, camp or program.
+    path: programs
+    sort:
+      field: start
+      order: ASC
+    upcoming: end
+    vocabularies:
+    - uni_program_category
+    fields:
+      start:
+        type: date
+        label: First day
+      end:
+        type: date
+        label: Last day
+      schedule:
+        type: text
+        label: Schedule
+        help: E.g. Tuesdays and Thursdays, 6–7:30 pm.
+      location:
+        type: text
+        label: Location
+      ages:
+        type: text
+        label: Ages
+      fee:
+        type: text
+        label: Fee
+      capacity:
+        type: number
+        label: Places
+      registration_url:
+        type: url
+        label: Register online (outside system)
+      form:
+        type: post
+        label: Registration form
+        bundle: uni_form
+        help: A form from Online forms, shown under the text. Set a limit on the form to close it when places run out.
+      instructor:
+        type: text
+        label: Instructor
+vocabularies:
+  uni_program_category:
+    label: Program categories
+    terms:
+    - Arts
+    - Sports
+    - Fitness
+    - Seniors
+    - Youth
+    - Camps
+    - Education

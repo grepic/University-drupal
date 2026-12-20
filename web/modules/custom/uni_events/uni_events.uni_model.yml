@@ -1,0 +1,57 @@
+types:
+  uni_event:
+    label: Event
+    label_plural: Events
+    description: Events and activities.
+    path: events
+    sort:
+      field: start
+      order: ASC
+    upcoming: start
+    vocabularies:
+    - uni_event_type
+    fields:
+      start:
+        type: datetime
+        label: Starts
+        required: true
+      end:
+        type: datetime
+        label: Ends
+      location:
+        type: text
+        label: Location
+      address:
+        type: textarea
+        label: Address
+      online_url:
+        type: url
+        label: Online link
+      registration_url:
+        type: url
+        label: Registration
+      cost:
+        type: text
+        label: Cost
+        help: Leave empty for free events.
+      organizer:
+        type: text
+        label: Organizer
+      department:
+        type: post
+        label: Department calendar
+        bundle: uni_department
+        help: Shows the event on that department's calendar (Parks, Library, Police…). Needs Departments switched on.
+      accessibility:
+        type: textarea
+        label: Accessibility information
+        help: Step-free access, interpreters, how to request accommodations.
+vocabularies:
+  uni_event_type:
+    label: Event types
+    terms:
+    - Community
+    - Arts & culture
+    - Parks & recreation
+    - Public meeting
+    - Workshop

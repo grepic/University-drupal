@@ -1,0 +1,92 @@
+<?php
+
+/**
+ * @file
+ * Members-only content through node access grants.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Session\AccountInterface;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\node\NodeInterface;
+
+/**
+ * Adds the "Members only" switch to every uni_* content type.
+ */
+function uni_portal_attach_field(): void {
+  if (!FieldStorageConfig::loadByName('node', 'field_uni_members_only')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_uni_members_only',
+      'entity_type' => 'node',
+      'type' => 'boolean',
+      'dependencies' => ['enforced' => ['module' => ['uni_portal']]],
+    ])->save();
+  }
+  $repo = \Drupal::service('entity_display.repository');
+  foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $bundle => $type) {
+    if (!str_starts_with($bundle, 'uni_') || in_array($bundle, ['uni_form_entry', 'uni_alert'], TRUE)) {
+      continue;
+    }
+    if (!FieldConfig::loadByName('node', $bundle, 'field_uni_members_only')) {
+      FieldConfig::create([
+        'field_name' => 'field_uni_members_only',
+        'entity_type' => 'node',
+        'bundle' => $bundle,
+        'label' => 'Members only',
+        'description' => 'Only signed-in members (and staff) can see this content.',
+        'default_value' => [['value' => 0]],
+        'dependencies' => ['enforced' => ['module' => ['uni_portal']]],
+      ])->save();
+      $repo->getFormDisplay('node', $bundle)->setComponent('field_uni_members_only', ['type' => 'boolean_checkbox', 'weight' => 60])->save();
+    }
+  }
+}
+
+/**
+ * Implements hook_uni_models_built().
+ */
+function uni_portal_uni_models_built(): void {
+  uni_portal_attach_field();
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_portal_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing && array_filter($modules, static fn($m) => str_starts_with($m, 'uni_') && $m !== 'uni_portal')) {
+    uni_portal_attach_field();
+  }
+}
+
+/**
+ * Whether a node is marked members only.
+ */
+function uni_portal_is_members_only(NodeInterface $node): bool {
+  return $node->hasField('field_uni_members_only') && (bool) $node->get('field_uni_members_only')->value;
+}
+
+/**
+ * Implements hook_node_access_records().
+ */
+function uni_portal_node_access_records(NodeInterface $node): array {
+  if (!uni_portal_is_members_only($node) || !$node->isPublished()) {
+    return [];
+  }
+  return [[
+    'realm' => 'uni_portal',
+    'gid' => 1,
+    'grant_view' => 1,
+    'grant_update' => 0,
+    'grant_delete' => 0,
+    'langcode' => $node->language()->getId(),
+  ]];
+}
+
+/**
+ * Implements hook_node_grants().
+ */
+function uni_portal_node_grants(AccountInterface $account, string $operation): array {
+  return $operation === 'view' && $account->hasPermission('view uni members content') ? ['uni_portal' => [1]] : [];
+}

@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * @file
+ * Email updates.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_mail().
+ */
+function uni_newsletter_mail(string $key, array &$message, array $params): void {
+  if ($key === 'confirm') {
+    $site = (string) \Drupal::config('system.site')->get('name');
+    $message['subject'] = (string) t('Confirm your email updates from @site', ['@site' => $site]);
+    $message['body'][] = (string) t('Please confirm that you want email updates. If you did not ask for them, ignore this message.');
+    $message['body'][] = $params['url'];
+  }
+  if ($key === 'announce') {
+    $message['subject'] = (string) t('@topic: @title', ['@topic' => $params['topic'], '@title' => $params['title']]);
+    if ($params['text'] !== '') {
+      $message['body'][] = $params['text'];
+    }
+    $message['body'][] = $params['url'];
+    $message['body'][] = (string) t('Unsubscribe: @url', ['@url' => $params['unsubscribe']]);
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for node.
+ */
+function uni_newsletter_node_insert(NodeInterface $node): void {
+  uni_newsletter_maybe_announce($node);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for node.
+ */
+function uni_newsletter_node_update(NodeInterface $node): void {
+  uni_newsletter_maybe_announce($node);
+}
+
+/**
+ * Announces a node the first time it is published, if its type has a topic.
+ */
+function uni_newsletter_maybe_announce(NodeInterface $node): void {
+  if (!$node->isPublished() || !$node->isDefaultRevision()) {
+    return;
+  }
+  $manager = \Drupal::service('uni_newsletter.manager');
+  $topic = $manager->notifyMap()[$node->bundle()] ?? NULL;
+  $state = \Drupal::state();
+  $done = $state->get('uni_newsletter.announced', []);
+  if ($topic === NULL || isset($done[$node->id()])) {
+    return;
+  }
+  $done[$node->id()] = 1;
+  $state->set('uni_newsletter.announced', $done);
+  $text = $node->hasField('field_uni_summary') ? trim(strip_tags((string) $node->get('field_uni_summary')->value)) : '';
+  $manager->announce($topic, $node->label(), $node->toUrl('canonical', ['absolute' => TRUE])->toString(), $text);
+}

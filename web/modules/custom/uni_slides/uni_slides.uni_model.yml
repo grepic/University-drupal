@@ -1,0 +1,20 @@
+types:
+  uni_slide:
+    label: Slide
+    label_plural: Home page slides
+    description: A banner on the home page.
+    fields:
+      image:
+        type: image
+        label: Image
+        help: Fill in the image description (alt text) when you upload it.
+      link:
+        type: url
+        label: Link
+      link_text:
+        type: text
+        label: Button text
+      weight:
+        type: number
+        label: Order
+        hidden: true

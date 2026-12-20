@@ -1,0 +1,20 @@
+types:
+  uni_stat:
+    label: Figure
+    label_plural: Facts & figures
+    description: 'A number for the "By the numbers" band. The title is the line under the number.'
+    fields:
+      value:
+        type: text
+        label: Number shown
+        required: true
+        help: As it should read, e.g. "28,000", "94%" or "$1.2M".
+      source:
+        type: text
+        label: Source and year
+      link:
+        type: url
+        label: Link
+      order:
+        type: number
+        label: Order

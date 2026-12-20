@@ -1,0 +1,42 @@
+name: Everything
+description: Every feature asked for in past and current university RFPs. Switch off what a project does not need.
+type: Site
+recipes:
+- uni_base
+install:
+- uni_academics
+- uni_alerts
+- uni_analytics
+- uni_audiences
+- uni_bids
+- uni_boards
+- uni_calendar
+- uni_crm
+- uni_departments
+- uni_directory
+- uni_disclosures
+- uni_documents
+- uni_donations
+- uni_events
+- uni_facilities
+- uni_faq
+- uni_forms
+- uni_gallery
+- uni_jobs
+- uni_maps
+- uni_meetings
+- uni_multilingual
+- uni_news
+- uni_newsletter
+- uni_portal
+- uni_programs
+- uni_redirects
+- uni_search
+- uni_seo
+- uni_slides
+- uni_social
+- uni_sso
+- uni_stats
+- uni_testimonials
+- uni_timeline
+- uni_workflow

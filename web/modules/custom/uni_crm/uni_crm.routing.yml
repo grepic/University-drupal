@@ -1,0 +1,7 @@
+uni_crm.settings:
+  path: '/admin/config/uni/crm'
+  defaults:
+    _form: '\Drupal\uni_crm\Form\SettingsForm'
+    _title: 'CRM'
+  requirements:
+    _permission: 'administer site configuration'

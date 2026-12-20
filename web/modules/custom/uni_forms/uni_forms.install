@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Updates for uni_forms.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds attachments, reference numbers, the "track" option and new statuses to existing sites.
+ */
+function uni_forms_update_11001(): void {
+  \Drupal::service('uni_core.model')->install('uni_forms');
+  $storage = \Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_form_entry_status');
+  if ($storage) {
+    $storage->setSetting('allowed_values', [
+      'new' => 'Received',
+      'in_progress' => 'In progress',
+      'waiting' => 'Waiting for information',
+      'done' => 'Completed',
+      'closed' => 'Closed',
+    ]);
+    $storage->save();
+  }
+  $storage = \Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_form_creates');
+  if ($storage) {
+    $values = $storage->getSetting('allowed_values');
+    $storage->setSetting('allowed_values', $values + ['uni_album' => 'Story or media (oral history, alumni story)', 'uni_booking' => 'Facility booking (on a facility page)']);
+    $storage->save();
+  }
+}

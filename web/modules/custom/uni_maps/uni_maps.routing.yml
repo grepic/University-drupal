@@ -1,0 +1,7 @@
+uni_maps.map:
+  path: '/map'
+  defaults:
+    _controller: '\Drupal\uni_maps\Controller\MapController::page'
+    _title: 'Map'
+  requirements:
+    _permission: 'access content'

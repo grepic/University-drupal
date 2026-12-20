@@ -1,0 +1,3 @@
+block.settings.uni_quick_links:
+  type: block_settings
+  label: 'Quick links block'

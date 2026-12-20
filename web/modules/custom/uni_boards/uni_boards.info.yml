@@ -1,0 +1,9 @@
+name: University Boards
+type: module
+description: 'Boards, commissions and committees: purpose, members, meeting schedule, open seats and an application form, linked to their meetings.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- uni_forms:uni_forms
+uni_group: Government

@@ -1,0 +1,7 @@
+extend:
+  uni_form:
+    fields:
+      crm:
+        type: checkbox
+        label: Send answers to the CRM
+        help: Configuration → University Site → CRM sets where they go.

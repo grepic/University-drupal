@@ -1,0 +1,10 @@
+name: University Slides
+type: module
+description: 'Home page banners: image, short text and a link, shown as an accessible slideshow that moves only if you switch autoplay on (with a Pause button), with previous/next buttons.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:image
+- drupal:block
+uni_group: Content

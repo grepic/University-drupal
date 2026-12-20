@@ -1,0 +1,9 @@
+name: University Analytics
+type: module
+description: 'Google Analytics 4 with Consent Mode v2: nothing is measured until the visitor agrees, unless the site turns the banner off.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Platform
+configure: uni_analytics.settings

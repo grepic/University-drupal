@@ -1,0 +1,44 @@
+types:
+  uni_disclosure:
+    label: Disclosure
+    label_plural: Required disclosures
+    description: Information the institution must publish by law or accreditation.
+    path: disclosures
+    sort:
+      field: title
+      order: ASC
+    fields:
+      kind:
+        type: select
+        label: Requirement
+        required: true
+        options:
+          consumer_info: Consumer information
+          cost_attendance: Cost of attendance and net price calculator
+          financial_value: Financial value transparency
+          outcomes: Graduation, retention and outcomes
+          clery: Annual Security and Fire Safety Report (Clery Act)
+          title_ix: Title IX and nondiscrimination
+          accreditation: Accreditation
+          state_authorization: State authorization and professional licensure
+          aba_509: ABA Standard 509 information (law schools)
+          ferpa: Student records (FERPA)
+          privacy: Privacy
+          accessibility: Accessibility
+          other: Other required information
+      file:
+        type: attachment
+        label: Document
+      url:
+        type: url
+        label: Link (e.g. net price calculator)
+      updated:
+        type: date
+        label: Last updated
+      review_by:
+        type: date
+        label: Review by
+        help: E.g. October 1 for the Clery report. Editors are reminded after this date.
+      office:
+        type: email
+        label: Responsible office (email)

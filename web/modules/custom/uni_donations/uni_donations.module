@@ -1,0 +1,72 @@
+<?php
+
+/**
+ * @file
+ * Ways to give: progress bar and Donate button. No payments on this site.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Url;
+use Drupal\uni_core\ModelManager;
+use Drupal\node\NodeInterface;
+
+/**
+ * Percent of the goal raised, 0-100.
+ */
+function uni_donations_progress(float $goal, float $raised): int {
+  return $goal > 0 ? (int) min(100, max(0, round($raised / $goal * 100))) : 0;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ */
+function uni_donations_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() !== 'uni_campaign' || !in_array($view_mode, ['full', 'teaser'], TRUE)) {
+    return;
+  }
+  $f = static fn(string $key) => $node->get(ModelManager::fieldName('uni_campaign', $key));
+  $goal = (float) $f('goal')->value;
+  $raised = (float) $f('raised')->value;
+  if ($goal > 0) {
+    $pct = uni_donations_progress($goal, $raised);
+    $build['uni_progress'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'div',
+      '#attributes' => ['class' => ['uni-progress']],
+      'bar' => [
+        '#type' => 'html_tag',
+        '#tag' => 'progress',
+        '#value' => $pct . '%',
+        '#attributes' => ['max' => 100, 'value' => $pct, 'aria-label' => t('Raised so far')],
+      ],
+      'label' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => t('$@raised raised of $@goal goal (@pct%)', ['@raised' => number_format($raised), '@goal' => number_format($goal), '@pct' => $pct]),
+      ],
+      '#weight' => -5,
+    ];
+  }
+  $url = (string) $f('donate_url')->uri;
+  if (str_starts_with($url, 'https://') && $view_mode === 'full') {
+    $build['uni_donate'] = [
+      '#type' => 'link',
+      '#title' => t('Donate'),
+      '#url' => Url::fromUri($url),
+      '#attributes' => ['class' => ['button', 'button--primary'], 'rel' => 'noopener'],
+      '#weight' => -4,
+    ];
+    $monthly = $node->hasField(ModelManager::fieldName('uni_campaign', 'monthly_url')) ? (string) $f('monthly_url')->uri : '';
+    if (str_starts_with($monthly, 'https://')) {
+      $build['uni_monthly'] = [
+        '#type' => 'link',
+        '#title' => t('Give monthly'),
+        '#url' => Url::fromUri($monthly),
+        '#attributes' => ['class' => ['button'], 'rel' => 'noopener'],
+        '#weight' => -4,
+      ];
+    }
+  }
+}

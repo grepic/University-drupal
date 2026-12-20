@@ -1,0 +1,9 @@
+name: University Social
+type: module
+description: Social media profiles in the footer and plain share links (email, Facebook, X, LinkedIn, Nextdoor) on every page. No tracking scripts or embedded widgets.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:block
+uni_group: Engagement

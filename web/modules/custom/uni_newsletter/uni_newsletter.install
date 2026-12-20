@@ -1,0 +1,39 @@
+<?php
+
+/**
+ * @file
+ * Subscriber table.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function uni_newsletter_schema(): array {
+  return [
+    'uni_newsletter_subscriber' => [
+      'description' => 'Email updates subscribers.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'email' => ['type' => 'varchar', 'length' => 190, 'not null' => TRUE],
+        'lists' => ['type' => 'varchar', 'length' => 500, 'not null' => TRUE, 'default' => ''],
+        'status' => ['type' => 'varchar', 'length' => 20, 'not null' => TRUE, 'default' => 'pending'],
+        'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        'confirmed' => ['type' => 'int', 'not null' => FALSE],
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['email' => ['email']],
+    ],
+  ];
+}
+
+/**
+ * Adds the publish notification settings.
+ */
+function uni_newsletter_update_11001(): void {
+  $config = \Drupal::configFactory()->getEditable('uni_newsletter.settings');
+  if ($config->get('notify') === NULL) {
+    $config->set('notify', "uni_news = news\nuni_event = events\nuni_meeting = meetings\nuni_alert = alerts")->set('send', FALSE)->save();
+  }
+}

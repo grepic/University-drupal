@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Redirect table.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function uni_redirects_schema(): array {
+  return [
+    'uni_redirects' => [
+      'description' => 'Old-site paths and where they now live.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'source' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+        'target' => ['type' => 'text', 'not null' => TRUE],
+        'code' => ['type' => 'int', 'size' => 'small', 'not null' => TRUE, 'default' => 301],
+        'hits' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['source' => ['source']],
+    ],
+  ];
+}

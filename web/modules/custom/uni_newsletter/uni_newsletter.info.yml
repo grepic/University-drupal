@@ -1,0 +1,9 @@
+name: University Newsletter
+type: module
+description: 'Email updates sign-up with topic lists, double opt-in, one-click unsubscribe, CSV export and an optional webhook to GovDelivery, Mailchimp or any mailing tool.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Engagement
+configure: uni_newsletter.admin

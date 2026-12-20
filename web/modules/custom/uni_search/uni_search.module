@@ -1,0 +1,25 @@
+<?php
+
+/**
+ * @file
+ * Search log helpers.
+ */
+
+declare(strict_types=1);
+
+use Drupal\uni_search\Synonyms;
+
+/**
+ * Counts a search; only the words are kept, never who searched.
+ */
+function uni_search_log(string $query, int $results): void {
+  $q = Synonyms::normalize($query);
+  if ($q === '' || mb_strlen($q) > 80) {
+    return;
+  }
+  \Drupal::database()->merge('uni_search_log')->key('query', $q)
+    ->insertFields(['query' => $q, 'n' => 1, 'zero' => $results ? 0 : 1])
+    ->expression('n', 'n + 1')
+    ->expression('zero', 'zero + :z', [':z' => $results ? 0 : 1])
+    ->execute();
+}

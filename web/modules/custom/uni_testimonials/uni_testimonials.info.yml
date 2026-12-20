@@ -1,0 +1,9 @@
+name: University Testimonials
+type: module
+description: Quotes from real clients or residents with name, role and organization.
+  A quote can only be published when the person agreed.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Business

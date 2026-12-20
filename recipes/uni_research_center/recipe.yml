@@ -1,0 +1,20 @@
+name: Research center
+description: 'Center pages, people and expertise, publications and reports, news, events, newsletter, media.'
+type: Site
+recipes:
+- uni_base
+install:
+- uni_academics
+- uni_analytics
+- uni_directory
+- uni_documents
+- uni_events
+- uni_forms
+- uni_gallery
+- uni_maps
+- uni_news
+- uni_newsletter
+- uni_redirects
+- uni_search
+- uni_seo
+- uni_social

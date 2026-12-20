@@ -1,0 +1,10 @@
+name: University Security
+type: module
+description: 'Hardening baseline: security headers, HSTS on HTTPS and no generator
+  tag.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Platform
+uni_required: true

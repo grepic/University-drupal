@@ -1,0 +1,122 @@
+<?php
+
+/**
+ * @file
+ * Puts every university content type under the editorial workflow.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\node\NodeInterface;
+use Drupal\workflows\Entity\Workflow;
+
+/**
+ * Attaches the workflow to all uni_* node types (except alerts).
+ */
+function uni_workflow_attach_bundles(): void {
+  $workflow = Workflow::load('uni_editorial');
+  if (!$workflow) {
+    return;
+  }
+  $plugin = $workflow->getTypePlugin();
+  foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $id => $type) {
+    if (str_starts_with($id, 'uni_') && $id !== 'uni_alert' && !$plugin->appliesToEntityTypeAndBundle('node', $id)) {
+      $plugin->addEntityTypeAndBundle('node', $id);
+    }
+  }
+  $workflow->save();
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_workflow_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing) {
+    uni_workflow_attach_bundles();
+  }
+}
+
+/**
+ * Implements hook_uni_models_built().
+ */
+function uni_workflow_uni_models_built(): void {
+  uni_workflow_attach_bundles();
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form: "Unpublish on" date.
+ */
+function uni_workflow_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $node = $form_state->getFormObject()->getEntity();
+  $current = $node->isNew() ? '' : (string) \Drupal::database()->select('uni_workflow_expire', 'e')->fields('e', ['expires'])->condition('nid', $node->id())->execute()->fetchField();
+  $form['uni_expires'] = [
+    '#type' => 'details',
+    '#title' => t('Unpublish on'),
+    '#group' => 'advanced',
+    '#open' => $current !== '',
+    'uni_expires_on' => [
+      '#type' => 'date',
+      '#title' => t('Unpublish on'),
+      '#default_value' => $current,
+      '#description' => t('The page is unpublished on this day. Leave empty to keep it.'),
+    ],
+  ];
+  $form['actions']['submit']['#submit'][] = 'uni_workflow_expire_submit';
+}
+
+/**
+ * Saves the "Unpublish on" date.
+ */
+function uni_workflow_expire_submit(array $form, FormStateInterface $form_state): void {
+  $node = $form_state->getFormObject()->getEntity();
+  uni_workflow_set_expiry((int) $node->id(), (string) $form_state->getValue('uni_expires_on'));
+}
+
+/**
+ * Sets or clears the day an item is unpublished.
+ */
+function uni_workflow_set_expiry(int $nid, string $day): void {
+  $db = \Drupal::database();
+  if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
+    $db->merge('uni_workflow_expire')->key('nid', $nid)->fields(['expires' => $day])->execute();
+  }
+  else {
+    $db->delete('uni_workflow_expire')->condition('nid', $nid)->execute();
+  }
+}
+
+/**
+ * Unpublishes items whose day has come. Returns how many.
+ */
+function uni_workflow_expire(?string $today = NULL): int {
+  $today ??= date('Y-m-d');
+  $db = \Drupal::database();
+  $nids = $db->select('uni_workflow_expire', 'e')->fields('e', ['nid'])->condition('expires', $today, '<=')->execute()->fetchCol();
+  $count = 0;
+  foreach (\Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids) as $node) {
+    if ($node instanceof NodeInterface && $node->isPublished()) {
+      if ($node->hasField('moderation_state') && !$node->get('moderation_state')->isEmpty()) {
+        $node->set('moderation_state', 'archived');
+      }
+      $node->setUnpublished()->save();
+      $count++;
+    }
+  }
+  $db->delete('uni_workflow_expire')->condition('nid', $nids ?: [0], 'IN')->execute();
+  return $count;
+}
+
+/**
+ * Implements hook_cron().
+ */
+function uni_workflow_cron(): void {
+  uni_workflow_expire();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for node.
+ */
+function uni_workflow_node_delete(NodeInterface $node): void {
+  \Drupal::database()->delete('uni_workflow_expire')->condition('nid', $node->id())->execute();
+}

@@ -1,0 +1,9 @@
+name: University Donations
+type: module
+description: 'Fundraising campaigns and ways to give for nonprofits and foundations: goal, amount raised, a donate link and monthly giving (Classy, Givebutter, PayPal), progress shown to visitors, and sponsors recognized by level.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:image
+uni_group: Engagement

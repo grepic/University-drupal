@@ -1,0 +1,24 @@
+types:
+  uni_testimonial:
+    label: Testimonial
+    label_plural: Testimonials
+    description: A quote from a real client or resident.
+    path: testimonials
+    sort:
+      field: title
+      order: ASC
+    fields:
+      person:
+        type: text
+        label: Name
+        required: true
+      role:
+        type: text
+        label: Role
+      organization:
+        type: text
+        label: Organization
+      consent:
+        type: checkbox
+        label: This person agreed to publish this quote with their name
+        hidden: true

@@ -1,0 +1,9 @@
+name: University Programs
+type: module
+description: 'Classes, camps and recreation programs: dates, schedule, ages, fee, location and registration with a place limit (using University Forms) or an outside registration link.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- uni_forms:uni_forms
+uni_group: Services

@@ -1,0 +1,37 @@
+:root {
+  --uni-bg: #ffffff;
+  --uni-surface: #f3f4f6;
+  --uni-text: #111827;
+  --uni-muted: #4b5563;
+  --uni-primary: #7a1f2b;
+  --uni-on-primary: #ffffff;
+  --uni-focus: #1d4ed8;
+  --uni-error: #b91c1c;
+  --uni-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+body { margin: 0; font-family: var(--uni-font); font-size: 1.125rem; line-height: 1.6; color: var(--uni-text); background: var(--uni-bg); }
+a { color: var(--uni-primary); }
+a:hover { text-decoration: none; }
+:focus-visible { outline: 3px solid var(--uni-focus); outline-offset: 2px; }
+.visually-hidden.focusable:focus { position: static !important; clip: auto; height: auto; width: auto; overflow: visible; padding: .5rem 1rem; background: var(--uni-text); color: var(--uni-bg); }
+.uni-header { background: var(--uni-primary); color: var(--uni-on-primary); padding: 1rem 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.uni-header a { color: var(--uni-on-primary); }
+.uni-main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 3rem; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .uni-main--sidebar { grid-template-columns: minmax(0, 1fr) 300px; } }
+.uni-footer { background: var(--uni-surface); padding: 2rem 1.5rem; }
+.field--label-inline .field__label { font-weight: 700; }
+.field--label-inline .field__label::after { content: ':'; }
+
+/* University: audience menu, program finder, calendar, experts. */
+.uni-audience-nav ul { list-style: none; padding: 0; margin: 0 0 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.uni-audience-nav a { display: inline-block; padding: .4rem .8rem; border: 2px solid var(--uni-primary); border-radius: 999px; text-decoration: none; }
+.uni-audience-nav a:hover, .uni-audience-nav a:focus { background: var(--uni-primary); color: #fff; }
+.uni-program-finder { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem 1rem; align-items: end; padding: 1rem; background: #f3f4f6; }
+.uni-program-finder p { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.uni-program-finder select, .uni-program-finder input { font: inherit; padding: .5rem; border: 2px solid #111827; border-radius: 4px; }
+.uni-program-results, .uni-experts, .uni-expert-topics ul { list-style: none; padding: 0; }
+.uni-program-results li { padding: .6rem 0; border-bottom: 1px solid #d1d5db; }
+.uni-expert-topics ul { display: flex; flex-wrap: wrap; gap: .5rem; }
+.uni-meta { color: #4b5563; font-size: .9375rem; }
+.uni-academic-calendar table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+.uni-academic-calendar th, .uni-academic-calendar td { text-align: left; padding: .5rem; border-bottom: 1px solid #d1d5db; }

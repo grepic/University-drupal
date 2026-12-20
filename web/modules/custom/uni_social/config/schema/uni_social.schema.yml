@@ -1,0 +1,10 @@
+uni_social.settings:
+  type: config_object
+  label: 'University Social settings'
+  mapping:
+    profiles:
+      type: string
+      label: 'Profile links'
+    share:
+      type: boolean
+      label: 'Show share links'

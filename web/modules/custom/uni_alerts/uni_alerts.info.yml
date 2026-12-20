@@ -1,0 +1,9 @@
+name: University Alerts
+type: module
+description: Site-wide alert banner (information, warning, emergency) with automatic
+  expiry; emergencies are announced to screen readers.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Engagement

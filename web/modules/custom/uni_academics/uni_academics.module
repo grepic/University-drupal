@@ -1,0 +1,147 @@
+<?php
+
+/**
+ * @file
+ * Academics: Apply / Request information / Visit buttons on degree pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ */
+function uni_academics_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() !== 'uni_degree' || $view_mode !== 'full') {
+    return;
+  }
+  $links = [];
+  foreach (['apply_url' => t('Apply now'), 'info_url' => t('Request information'), 'visit_url' => t('Plan a visit'), 'catalog_url' => t('Courses and requirements')] as $key => $label) {
+    $uri = (string) $node->get('field_degree_' . $key)->uri;
+    if (str_starts_with($uri, 'https://') || str_starts_with($uri, 'internal:/')) {
+      $links[$key] = ['#type' => 'link', '#title' => $label, '#url' => Url::fromUri($uri), '#attributes' => ['class' => $key === 'apply_url' ? ['button', 'button--primary'] : ['button']]];
+    }
+  }
+  if ($links) {
+    $build['uni_degree_actions'] = ['#type' => 'container', '#attributes' => ['class' => ['uni-degree-actions']], '#weight' => -20] + $links;
+  }
+}
+
+/**
+ * Term options of a vocabulary, keyed by term id.
+ */
+function uni_academics_term_options(string $vid): array {
+  $out = [];
+  if (!\Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary')->load($vid)) {
+    return $out;
+  }
+  foreach (\Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadTree($vid) as $t) {
+    $out[(string) $t->tid] = $t->name;
+  }
+  return $out;
+}
+
+/**
+ * Degree node ids matching the program finder filters.
+ *
+ * @param array<string,string> $f
+ *   Filters: level, format, school, interest, campus (term ids) and q.
+ */
+function uni_academics_find_programs(array $f): array {
+  $q = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'uni_degree')->condition('status', 1)->sort('title')->range(0, 200);
+  foreach (['level', 'format'] as $key) {
+    if (!empty($f[$key])) {
+      $q->condition('field_degree_' . $key, (string) $f[$key]);
+    }
+  }
+  foreach (['school', 'interest', 'campus'] as $key) {
+    if (!empty($f[$key]) && ctype_digit((string) $f[$key])) {
+      $q->condition('field_' . $key, (int) $f[$key]);
+    }
+  }
+  if (!empty($f['q'])) {
+    $q->condition('title', mb_substr((string) $f['q'], 0, 100), 'CONTAINS');
+  }
+  return array_values($q->execute());
+}
+
+/**
+ * Program finder: a GET form and the matching degrees. Works without JavaScript.
+ */
+function uni_academics_program_finder(): array {
+  $request = \Drupal::request();
+  $f = [];
+  foreach (['level', 'format', 'school', 'interest', 'campus', 'q'] as $key) {
+    $f[$key] = trim((string) $request->query->get('pf_' . $key, ''));
+  }
+  $defs = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', 'uni_degree');
+  $allowed = static fn(string $name): array => isset($defs[$name]) ? (array) $defs[$name]->getSetting('allowed_values') : [];
+  $esc = static fn(string $s): string => Html::escape($s);
+  $select = static function (string $key, string $label, array $options) use ($f, $esc): string {
+    $html = '<p><label for="pf-' . $key . '">' . $esc($label) . '</label><select id="pf-' . $key . '" name="pf_' . $key . '"><option value="">' . $esc((string) t('Any')) . '</option>';
+    foreach ($options as $value => $text) {
+      $html .= '<option value="' . $esc((string) $value) . '"' . ((string) $value === $f[$key] ? ' selected' : '') . '>' . $esc((string) $text) . '</option>';
+    }
+    return $html . '</select></p>';
+  };
+  $html = '<form class="uni-program-finder" role="search" method="get" aria-label="' . $esc((string) t('Find a program')) . '">';
+  $html .= '<p><label for="pf-q">' . $esc((string) t('Keyword')) . '</label><input type="search" id="pf-q" name="pf_q" value="' . $esc($f['q']) . '"></p>';
+  $html .= $select('level', (string) t('Level'), $allowed('field_degree_level'));
+  $html .= $select('format', (string) t('Format'), $allowed('field_degree_format'));
+  $html .= $select('school', (string) t('College or school'), uni_academics_term_options('uni_school'));
+  $html .= $select('interest', (string) t('Area of interest'), uni_academics_term_options('uni_interest'));
+  $html .= $select('campus', (string) t('Campus'), uni_academics_term_options('uni_campus'));
+  $html .= '<p><button type="submit">' . $esc((string) t('Find programs')) . '</button></p></form>';
+  $ids = uni_academics_find_programs($f);
+  $html .= '<p class="uni-program-count" role="status">' . $esc((string) \Drupal::translation()->formatPlural(count($ids), '1 program', '@count programs')) . '</p><ul class="uni-program-results">';
+  $levels = $allowed('field_degree_level');
+  $formats = $allowed('field_degree_format');
+  foreach (\Drupal::entityTypeManager()->getStorage('node')->loadMultiple($ids) as $n) {
+    $meta = array_filter([$levels[(string) $n->get('field_degree_level')->value] ?? '', $formats[(string) $n->get('field_degree_format')->value] ?? '']);
+    $html .= '<li><a href="' . $esc($n->toUrl()->toString()) . '">' . $esc((string) $n->label()) . '</a>' . ($meta ? ' <span class="uni-meta">' . $esc(implode(' · ', $meta)) . '</span>' : '') . '</li>';
+  }
+  return [
+    '#markup' => Markup::create($html . '</ul>'),
+    '#cache' => ['contexts' => ['url.query_args'], 'tags' => ['node_list:uni_degree', 'taxonomy_term_list']],
+  ];
+}
+
+/**
+ * Faculty available to the media, filtered by expertise.
+ */
+function uni_academics_experts(): array {
+  $topic = (string) \Drupal::request()->query->get('expertise', '');
+  $q = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'uni_person')->condition('status', 1)->condition('field_person_media_expert', 1)->sort('title')->range(0, 200);
+  if (ctype_digit($topic)) {
+    $q->condition('field_expertise', (int) $topic);
+  }
+  $html = '<nav class="uni-expert-topics" aria-label="' . Html::escape((string) t('Topics')) . '"><ul>';
+  foreach (uni_academics_term_options('uni_expertise') as $tid => $name) {
+    $html .= '<li><a href="?expertise=' . $tid . '"' . ((string) $tid === $topic ? ' aria-current="true"' : '') . '>' . Html::escape($name) . '</a></li>';
+  }
+  $html .= '</ul></nav><ul class="uni-experts">';
+  foreach (\Drupal::entityTypeManager()->getStorage('node')->loadMultiple($q->execute()) as $n) {
+    $title = $n->hasField('field_person_job_title') ? (string) $n->get('field_person_job_title')->value : '';
+    $html .= '<li><a href="' . Html::escape($n->toUrl()->toString()) . '">' . Html::escape((string) $n->label()) . '</a> ' . Html::escape($title) . '</li>';
+  }
+  return [
+    '#markup' => Markup::create($html . '</ul>'),
+    '#cache' => ['contexts' => ['url.query_args:expertise'], 'tags' => ['node_list:uni_person', 'taxonomy_term_list']],
+  ];
+}
+
+/**
+ * Implements hook_uni_shortcode().
+ */
+function uni_academics_uni_shortcode(string $name): ?array {
+  return match ($name) {
+    'uni_program_finder' => uni_academics_program_finder(),
+    'uni_experts' => uni_academics_experts(),
+    default => NULL,
+  };
+}

@@ -1,0 +1,32 @@
+name: Community college
+description: 'Programs and certificates, noncredit and workforce classes, academic calendar, Spanish, many audiences (adult learners, dual enrollment).'
+type: Site
+recipes:
+- uni_base
+install:
+- uni_academics
+- uni_alerts
+- uni_analytics
+- uni_audiences
+- uni_calendar
+- uni_crm
+- uni_departments
+- uni_directory
+- uni_disclosures
+- uni_documents
+- uni_events
+- uni_faq
+- uni_forms
+- uni_jobs
+- uni_maps
+- uni_multilingual
+- uni_news
+- uni_newsletter
+- uni_programs
+- uni_redirects
+- uni_search
+- uni_seo
+- uni_social
+- uni_sso
+- uni_stats
+- uni_workflow

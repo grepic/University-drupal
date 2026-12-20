@@ -1,0 +1,20 @@
+types:
+  uni_alert:
+    label: Alert
+    description: Banner shown on every page until it expires.
+    fields:
+      severity:
+        type: select
+        label: Severity
+        required: true
+        options:
+          info: Information
+          warning: Warning
+          emergency: Emergency
+      expires:
+        type: datetime
+        label: Show until
+        help: The banner disappears automatically after this time.
+      link:
+        type: url
+        label: More information link

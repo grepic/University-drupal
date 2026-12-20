@@ -1,0 +1,94 @@
+types:
+  uni_facility:
+    label: Facility
+    label_plural: Facilities
+    description: A place residents can book.
+    path: facilities
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - uni_facility_type
+    fields:
+      address:
+        type: textarea
+        label: Address
+      capacity:
+        type: number
+        label: Capacity (people)
+      amenities:
+        type: textarea
+        label: Amenities
+        help: One per line, e.g. Kitchen, Restrooms, Parking, Wi-Fi.
+      rates:
+        type: textarea
+        label: Rates
+        help: E.g. Residents $25/hour, Non-residents $40/hour, deposit $100.
+      hours:
+        type: textarea
+        label: Hours available
+      accessibility:
+        type: textarea
+        label: Accessibility
+      tour_url:
+        type: url
+        label: Virtual tour (360° or video)
+      packet:
+        type: attachment
+        label: Rental packet (PDF)
+      booking_url:
+        type: url
+        label: Book online (outside system)
+        help: E.g. CivicRec, RecDesk, ActiveNet. Leave empty to use the form.
+      form:
+        type: post
+        label: Reservation request form
+        bundle: uni_form
+        help: A form from Online forms, shown under the text. Set a limit on the form to close it when places run out.
+      contact_email:
+        type: email
+        label: Contact email
+      phone:
+        type: tel
+        label: Phone
+      lat:
+        type: number
+        label: Latitude
+        hidden: true
+      lng:
+        type: number
+        label: Longitude
+        hidden: true
+  uni_booking:
+    label: Facility booking
+    label_plural: Facility bookings
+    description: 'A booking of a facility. Publish it to confirm: confirmed bookings show as taken on the facility page and new requests for that time are refused.'
+    fields:
+      facility:
+        type: post
+        label: Facility
+        bundle: uni_facility
+        required: true
+      start:
+        type: datetime
+        label: Starts
+        required: true
+      end:
+        type: datetime
+        label: Ends
+      organizer:
+        type: text
+        label: Group or organizer
+      attendees:
+        type: number
+        label: Expected attendance
+vocabularies:
+  uni_facility_type:
+    label: Facility types
+    terms:
+    - Park shelter
+    - Community room
+    - Sports field
+    - Gym
+    - Pool
+    - Event hall

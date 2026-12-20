@@ -1,0 +1,7 @@
+uni_departments.quick_links:
+  path: '/api/uni/quick-links'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\uni_departments\Controller\QuickLinksController::links'
+  requirements:
+    _permission: 'access content'

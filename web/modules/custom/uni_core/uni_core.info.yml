@@ -1,0 +1,17 @@
+name: 'University Core'
+type: module
+description: 'Shared framework for the uni_* feature modules: declarative content model (*.uni_model.yml), feature list, site profiles and Drush commands.'
+package: 'University Site'
+core_version_requirement: ^11
+dependencies:
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:text
+  - drupal:options
+  - drupal:link
+  - drupal:telephone
+  - drupal:datetime
+  - drupal:file
+  - drupal:views
+  - drupal:path
+  - drupal:filter

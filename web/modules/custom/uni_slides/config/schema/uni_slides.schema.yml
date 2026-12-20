@@ -1,0 +1,7 @@
+block.settings.uni_slides:
+  type: block_settings
+  label: 'Home page slides block'
+  mapping:
+    autoplay:
+      type: boolean
+      label: 'Autoplay'

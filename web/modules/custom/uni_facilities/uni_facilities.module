@@ -1,0 +1,66 @@
+<?php
+
+/**
+ * @file
+ * Facilities: the times already booked on each facility page, bookings kept from the public.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\node\NodeInterface;
+
+/**
+ * Confirmed busy times of a facility from today on.
+ *
+ * @return array<int,array{start:string,end:string}>
+ */
+function uni_facilities_busy(int $facility, int $days = 90): array {
+  if (!\Drupal::entityTypeManager()->getStorage('node_type')->load('uni_booking')) {
+    return [];
+  }
+  $from = date('Y-m-d');
+  $to = date('Y-m-d', strtotime('+' . $days . ' days')) . 'T23:59:59';
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = \Drupal::entityQuery('node')->accessCheck(FALSE)->condition('type', 'uni_booking')->condition('status', 1)
+    ->condition('field_booking_facility', $facility)->condition('field_booking_start', [$from, $to], 'BETWEEN')
+    ->sort('field_booking_start')->range(0, 300)->execute();
+  $out = [];
+  foreach ($storage->loadMultiple($ids) as $b) {
+    $out[] = ['start' => substr((string) $b->get('field_booking_start')->value, 0, 16), 'end' => substr((string) $b->get('field_booking_end')->value, 0, 16)];
+  }
+  return $out;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node: "Already booked" on facility pages.
+ */
+function uni_facilities_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() !== 'uni_facility' || $view_mode !== 'full') {
+    return;
+  }
+  $items = [];
+  foreach (uni_facilities_busy((int) $node->id()) as $b) {
+    $items[] = str_replace('T', ' ', $b['start']) . ($b['end'] !== '' ? ' – ' . (substr($b['end'], 0, 10) === substr($b['start'], 0, 10) ? substr($b['end'], 11) : str_replace('T', ' ', $b['end'])) : '');
+  }
+  $build['uni_availability'] = [
+    '#weight' => 80,
+    '#type' => 'container',
+    '#attributes' => ['class' => ['uni-availability']],
+    'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => t('Already booked')],
+    'list' => $items ? ['#theme' => 'item_list', '#items' => $items] : ['#markup' => '<p>' . t('No bookings in the next 90 days.') . '</p>'],
+    '#cache' => ['tags' => ['node_list:uni_booking']],
+  ];
+}
+
+/**
+ * Implements hook_node_access(): bookings hold names and contacts, so only staff see them.
+ */
+function uni_facilities_node_access(NodeInterface $node, string $op, AccountInterface $account): AccessResult {
+  if ($node->bundle() === 'uni_booking' && $op === 'view') {
+    return AccessResult::forbiddenIf(!$account->hasPermission('edit any uni_booking content') && !$account->hasPermission('bypass node access'))->cachePerPermissions();
+  }
+  return AccessResult::neutral();
+}

@@ -1,0 +1,7 @@
+uni_social.admin:
+  path: '/admin/config/uni/social'
+  defaults:
+    _form: '\Drupal\uni_social\Form\SettingsForm'
+    _title: 'Social media'
+  requirements:
+    _permission: 'administer site configuration'

@@ -1,0 +1,8 @@
+name: University Portal
+type: module
+description: 'Members-only content: a "Members only" switch on every university content type, a member role, and node access grants so listings, search and the API hide that content from everyone else.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Engagement

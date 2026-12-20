@@ -1,0 +1,10 @@
+name: University CRM (Request information)
+type: module
+description: 'Sends "Request information" and other chosen forms to the admissions CRM (Slate, Salesforce, HubSpot or any https endpoint) with field mapping, the program the visitor was looking at and the campaign (UTM) they came from. Failed sends are logged; the answer is still kept in Drupal.'
+package: University Site
+core_version_requirement: ^11
+configure: uni_crm.settings
+dependencies:
+- uni_core:uni_core
+- uni_forms:uni_forms
+uni_group: Engagement

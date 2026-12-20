@@ -1,0 +1,6 @@
+uni_calendar.ical:
+  path: '/academic-calendar/calendar.ics'
+  defaults:
+    _controller: '\Drupal\uni_calendar\Controller\CalendarController::ics'
+  requirements:
+    _permission: 'access content'

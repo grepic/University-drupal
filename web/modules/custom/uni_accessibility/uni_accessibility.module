@@ -1,0 +1,126 @@
+<?php
+
+/**
+ * @file
+ * Content accessibility checks for editors.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\uni_accessibility\Checker;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_node_presave().
+ */
+function uni_accessibility_node_presave(NodeInterface $node): void {
+  $html = '';
+  foreach (['field_uni_body', 'body'] as $field) {
+    if ($node->hasField($field) && !$node->get($field)->isEmpty()) {
+      $html .= (string) $node->get($field)->value;
+    }
+  }
+  $node->uni_a11y_issues = Checker::check($html);
+}
+
+/**
+ * Implements hook_node_insert().
+ */
+function uni_accessibility_node_insert(NodeInterface $node): void {
+  _uni_accessibility_store($node);
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function uni_accessibility_node_update(NodeInterface $node): void {
+  _uni_accessibility_store($node);
+}
+
+function _uni_accessibility_store(NodeInterface $node): void {
+  $store = \Drupal::keyValue('uni_accessibility');
+  empty($node->uni_a11y_issues) ? $store->delete((string) $node->id()) : $store->set((string) $node->id(), $node->uni_a11y_issues);
+}
+
+/**
+ * Issues found at the last save of a node.
+ */
+function uni_accessibility_issues(int $nid): array {
+  return (array) \Drupal::keyValue('uni_accessibility')->get((string) $nid, []);
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ */
+function uni_accessibility_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $node = $form_state->getFormObject()->getEntity();
+  if ($node->isNew()) {
+    return;
+  }
+  $issues = uni_accessibility_issues((int) $node->id());
+  $items = array_map(fn($i) => Checker::message($i['code']) . ($i['context'] ? ' (' . $i['context'] . ')' : ''), $issues);
+  $form['uni_a11y'] = [
+    '#type' => 'details',
+    '#title' => t('Accessibility check'),
+    '#group' => 'advanced',
+    '#open' => (bool) $issues,
+    '#weight' => -100,
+    'list' => $issues ? ['#theme' => 'item_list', '#items' => $items, '#prefix' => '<p>' . t('Fix these before publishing (WCAG 2.1 AA):') . '</p>'] : ['#markup' => '<p>' . t('No problems found in the content at the last save.') . '</p>'],
+  ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function uni_accessibility_page_attachments(array &$attachments): void {
+  $attachments['#attached']['html_head'][] = [[
+    '#tag' => 'style',
+    '#value' => ':focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}',
+  ], 'uni_accessibility_base'];
+}
+
+/**
+ * Checks every published node again and keeps a summary.
+ *
+ * @return array{scanned:int,with_issues:int,issues:int,time:int}
+ */
+function uni_accessibility_scan_all(int $max = 3000): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $store = \Drupal::keyValue('uni_accessibility');
+  $ids = \Drupal::entityQuery('node')->accessCheck(FALSE)->condition('status', 1)->range(0, $max)->execute();
+  $sum = ['scanned' => 0, 'with_issues' => 0, 'issues' => 0, 'time' => \Drupal::time()->getRequestTime()];
+  foreach (array_chunk(array_values($ids), 50) as $chunk) {
+    foreach ($storage->loadMultiple($chunk) as $node) {
+      $html = '';
+      foreach (['field_uni_body', 'body'] as $field) {
+        if ($node->hasField($field) && !$node->get($field)->isEmpty()) {
+          $html .= (string) $node->get($field)->value;
+        }
+      }
+      $issues = Checker::check($html);
+      $sum['scanned']++;
+      if ($issues) {
+        $store->set((string) $node->id(), $issues);
+        $sum['with_issues']++;
+        $sum['issues'] += count($issues);
+      }
+      else {
+        $store->delete((string) $node->id());
+      }
+    }
+    $storage->resetCache($chunk);
+  }
+  \Drupal::state()->set('uni_accessibility.last_scan', $sum);
+  return $sum;
+}
+
+/**
+ * Implements hook_cron(): a whole-site scan once a week.
+ */
+function uni_accessibility_cron(): void {
+  $last = (array) \Drupal::state()->get('uni_accessibility.last_scan', []);
+  if (\Drupal::time()->getRequestTime() - (int) ($last['time'] ?? 0) > 7 * 86400) {
+    uni_accessibility_scan_all();
+  }
+}

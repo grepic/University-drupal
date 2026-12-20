@@ -1,0 +1,55 @@
+types:
+  uni_album:
+    label: Media item
+    label_plural: Media & stories
+    description: A photo album, video, audio recording, oral history or story.
+    path: media
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - uni_collection
+    fields:
+      kind:
+        type: select
+        label: Kind
+        options:
+          photos: Photo album
+          video: Video
+          audio: Audio
+          oral_history: Oral history
+          story: Story
+      photos:
+        type: image
+        label: Photos
+        multiple: true
+      video_url:
+        type: url
+        label: Video (YouTube, Vimeo or file)
+        help: Videos need captions to meet WCAG 2.1 AA.
+      audio_url:
+        type: url
+        label: Audio
+      transcript:
+        type: textarea
+        label: Transcript
+        help: Needed for audio and video (WCAG 2.1 AA).
+      date:
+        type: date
+        label: Date
+      credit:
+        type: text
+        label: Credit
+      consent:
+        type: checkbox
+        label: The person in this story agreed to publish it
+        help: Stories and oral histories stay unpublished until this is ticked.
+vocabularies:
+  uni_collection:
+    label: Collections
+    terms:
+    - Photos
+    - Video
+    - Oral histories
+    - Community stories
+    - Alumni stories

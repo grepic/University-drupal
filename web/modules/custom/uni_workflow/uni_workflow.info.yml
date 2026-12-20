@@ -1,0 +1,11 @@
+name: University Workflow
+type: module
+description: Editorial workflow on all university content types (Draft → In review → Published)
+  with Department author and Approver roles.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:content_moderation
+- drupal:workflows
+uni_group: Platform

@@ -1,0 +1,37 @@
+types:
+  uni_document:
+    label: Document
+    label_plural: Documents
+    description: Ordinances, budgets, reports, forms and public records.
+    path: documents
+    vocabularies:
+    - uni_document_type
+    fields:
+      file:
+        type: attachment
+        label: File
+        required: true
+      document_number:
+        type: text
+        label: Document number
+      issued:
+        type: date
+        label: Date issued
+      accessible:
+        type: checkbox
+        label: Accessibility checked (WCAG 2.1 AA)
+        hidden: true
+      alternative_format:
+        type: url
+        label: Accessible alternative (HTML)
+vocabularies:
+  uni_document_type:
+    label: Document types
+    terms:
+    - Ordinances
+    - Resolutions
+    - Budgets & finance
+    - Reports
+    - Forms
+    - Public records
+    - Plans & studies

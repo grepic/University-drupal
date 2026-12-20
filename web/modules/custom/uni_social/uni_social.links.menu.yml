@@ -1,0 +1,5 @@
+uni_social.admin:
+  title: 'Social media'
+  description: 'Profile links in the footer and share links on pages.'
+  route_name: uni_social.admin
+  parent: uni_core.features

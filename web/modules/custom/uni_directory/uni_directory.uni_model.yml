@@ -1,0 +1,43 @@
+types:
+  uni_person:
+    label: Directory entry
+    label_plural: Directory
+    description: People and organizations in the directory.
+    path: directory
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - uni_directory_group
+    fields:
+      job_title:
+        type: text
+        label: Title / role
+      department:
+        type: post
+        label: Department
+        bundle: uni_department
+      phone:
+        type: tel
+        label: Phone
+      email:
+        type: email
+        label: Email
+      office:
+        type: text
+        label: Office / location
+      website:
+        type: url
+        label: Website
+      term_ends:
+        type: date
+        label: Term ends
+vocabularies:
+  uni_directory_group:
+    label: Directory groups
+    terms:
+    - Staff
+    - Elected officials
+    - Boards & commissions
+    - Tenants
+    - Partners

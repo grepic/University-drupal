@@ -1,0 +1,8 @@
+name: University Timeline
+type: module
+description: 'History and milestones shown as an accessible timeline: year, title and text, in order.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Content

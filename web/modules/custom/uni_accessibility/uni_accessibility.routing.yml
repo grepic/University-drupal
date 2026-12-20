@@ -1,0 +1,7 @@
+uni_accessibility.report:
+  path: '/admin/reports/uni-accessibility'
+  defaults:
+    _form: '\Drupal\uni_accessibility\Form\ReportForm'
+    _title: 'Accessibility report'
+  requirements:
+    _permission: 'access site reports'

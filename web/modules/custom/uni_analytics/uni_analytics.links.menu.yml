@@ -1,0 +1,5 @@
+uni_analytics.settings:
+  title: 'Analytics'
+  description: 'GA4 measurement ID and consent banner.'
+  route_name: uni_analytics.settings
+  parent: uni_core.features

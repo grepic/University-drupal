@@ -1,0 +1,20 @@
+name: Online programs
+description: 'Program finder, request-information form to Salesforce or Slate with campaign tracking, personas (adult, military, transfer, graduate), state authorization disclosures.'
+type: Site
+recipes:
+- uni_base
+install:
+- uni_academics
+- uni_analytics
+- uni_audiences
+- uni_crm
+- uni_disclosures
+- uni_events
+- uni_faq
+- uni_forms
+- uni_news
+- uni_redirects
+- uni_search
+- uni_seo
+- uni_stats
+- uni_testimonials

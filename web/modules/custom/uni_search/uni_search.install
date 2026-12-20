@@ -1,0 +1,35 @@
+<?php
+
+/**
+ * @file
+ * Search log table.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function uni_search_schema(): array {
+  return [
+    'uni_search_log' => [
+      'description' => 'Search words and how often they found nothing. No visitor data.',
+      'fields' => [
+        'query' => ['type' => 'varchar', 'length' => 80, 'not null' => TRUE],
+        'n' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'zero' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['query'],
+    ],
+  ];
+}
+
+/**
+ * Adds the search log table.
+ */
+function uni_search_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('uni_search_log')) {
+    $schema->createTable('uni_search_log', uni_search_schema()['uni_search_log']);
+  }
+}

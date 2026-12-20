@@ -1,0 +1,7 @@
+uni_analytics.settings:
+  path: '/admin/config/uni/analytics'
+  defaults:
+    _form: '\Drupal\uni_analytics\Form\SettingsForm'
+    _title: 'Analytics'
+  requirements:
+    _permission: 'administer site configuration'

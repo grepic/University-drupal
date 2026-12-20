@@ -1,0 +1,34 @@
+<?php
+
+/**
+ * @file
+ * "Information for" menu by audience.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Render\Markup;
+
+/**
+ * Render array of the audience menu, in the vocabulary's order.
+ */
+function uni_audiences_nav(): array {
+  $cache = ['tags' => ['taxonomy_term_list:uni_audience']];
+  $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadTree('uni_audience', 0, 1, TRUE);
+  if (!$terms) {
+    return ['#cache' => $cache];
+  }
+  $html = '<nav class="uni-audience-nav" aria-label="' . Html::escape((string) t('Information for')) . '"><ul>';
+  foreach ($terms as $t) {
+    $html .= '<li><a href="' . Html::escape($t->toUrl()->toString()) . '">' . Html::escape((string) $t->label()) . '</a></li>';
+  }
+  return ['#markup' => Markup::create($html . '</ul></nav>'), '#cache' => $cache];
+}
+
+/**
+ * Implements hook_uni_shortcode().
+ */
+function uni_audiences_uni_shortcode(string $name): ?array {
+  return $name === 'uni_audience_nav' ? uni_audiences_nav() : NULL;
+}

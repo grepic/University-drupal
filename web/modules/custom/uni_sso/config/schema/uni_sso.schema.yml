@@ -1,0 +1,31 @@
+uni_sso.settings:
+  type: config_object
+  label: 'University SSO settings'
+  mapping:
+    issuer:
+      type: uri
+      label: 'Issuer URL'
+    client_id:
+      type: string
+      label: 'Client ID'
+    client_secret:
+      type: string
+      label: 'Client secret'
+    domains:
+      type: string
+      label: 'Allowed email domains'
+    mapping:
+      type: string
+      label: 'Group to role mapping'
+    groups_claim:
+      type: string
+      label: 'Groups claim'
+    button:
+      type: label
+      label: 'Button text'
+    server_email:
+      type: string
+      label: 'Email attribute set by the web server'
+    server_groups:
+      type: string
+      label: 'Groups attribute set by the web server'

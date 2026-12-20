@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * University Base page layout: header, optional highlighted/alerts area, main with id for the skip link, footer.
+ */
+#}
+<header class="uni-header" role="banner">
+  {{ page.header }}
+  {% if page.primary_menu %}<nav aria-label="{{ 'Main'|t }}">{{ page.primary_menu }}</nav>{% endif %}
+</header>
+{{ page.highlighted }}
+<div class="uni-main{{ page.sidebar ? ' uni-main--sidebar' }}">
+  <main id="main-content" tabindex="-1">
+    {{ page.content }}
+  </main>
+  {% if page.sidebar %}<aside aria-label="{{ 'Related'|t }}">{{ page.sidebar }}</aside>{% endif %}
+</div>
+<footer class="uni-footer" role="contentinfo">
+  {{ page.footer }}
+</footer>

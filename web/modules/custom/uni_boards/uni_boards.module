@@ -1,0 +1,39 @@
+<?php
+
+/**
+ * @file
+ * Boards and commissions: lists the board's recent meetings.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\uni_core\ModelManager;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ */
+function uni_boards_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() !== 'uni_board' || $view_mode !== 'full' || !\Drupal::moduleHandler()->moduleExists('uni_meetings')) {
+    return;
+  }
+  $build['#cache']['tags'][] = 'node_list:uni_meeting';
+  $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => 'uni_public_body', 'name' => $node->label()]);
+  if (!$terms) {
+    return;
+  }
+  $start = ModelManager::fieldName('uni_meeting', 'start');
+  $ids = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'uni_meeting')->condition('status', 1)
+    ->condition(ModelManager::vocabField('uni_public_body'), array_keys($terms), 'IN')
+    ->sort($start, 'DESC')->range(0, 5)->execute();
+  if (!$ids) {
+    return;
+  }
+  $items = [];
+  foreach (\Drupal::entityTypeManager()->getStorage('node')->loadMultiple($ids) as $meeting) {
+    $when = $meeting->get($start)->date?->format('F j, Y') ?? '';
+    $items[] = ['#markup' => $meeting->toLink()->toString() . ($when ? ' <span class="uni-meta">' . $when . '</span>' : '')];
+  }
+  $build['uni_board_meetings'] = ['#theme' => 'item_list', '#title' => t('Recent meetings'), '#items' => $items, '#weight' => 60];
+}

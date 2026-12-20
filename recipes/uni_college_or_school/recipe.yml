@@ -1,0 +1,31 @@
+name: College or school
+description: 'Degrees with Apply / Request info / Visit, course catalog, centers and clinics, faculty profiles and experts, disclosures (e.g. ABA 509), giving.'
+type: Site
+recipes:
+- uni_base
+install:
+- uni_academics
+- uni_alerts
+- uni_analytics
+- uni_audiences
+- uni_crm
+- uni_departments
+- uni_directory
+- uni_disclosures
+- uni_documents
+- uni_donations
+- uni_events
+- uni_faq
+- uni_forms
+- uni_gallery
+- uni_maps
+- uni_news
+- uni_newsletter
+- uni_redirects
+- uni_search
+- uni_seo
+- uni_social
+- uni_sso
+- uni_stats
+- uni_testimonials
+- uni_workflow

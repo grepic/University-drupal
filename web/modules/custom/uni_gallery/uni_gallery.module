@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * Media and stories: consent before publishing stories and oral histories.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node.
+ */
+function uni_gallery_node_presave(NodeInterface $node): void {
+  if ($node->bundle() !== 'uni_album' || !$node->isPublished()) {
+    return;
+  }
+  $kind = (string) $node->get('field_album_kind')->value;
+  if (in_array($kind, ['story', 'oral_history'], TRUE) && !$node->get('field_album_consent')->value) {
+    $node->setUnpublished();
+    if ($node->hasField('moderation_state')) {
+      $node->set('moderation_state', 'review');
+    }
+    \Drupal::messenger()->addWarning(t('This story stays unpublished until the person has agreed to publish it.'));
+  }
+}

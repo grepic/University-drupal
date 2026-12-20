@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * @file
+ * Home page slides: an accessible banner that never moves unless asked.
+ */
+
+declare(strict_types=1);
+
+use Drupal\block\Entity\Block;
+use Drupal\Core\Url;
+use Drupal\uni_core\ModelManager;
+
+/**
+ * Render array for the published slides.
+ */
+function uni_slides_build(bool $autoplay = FALSE): array {
+  $weight = ModelManager::fieldName('uni_slide', 'weight');
+  $ids = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'uni_slide')->condition('status', 1)->sort($weight)->sort('created', 'DESC')->range(0, 8)->execute();
+  $cache = ['tags' => ['node_list:uni_slide']];
+  if (!$ids) {
+    return ['#cache' => $cache];
+  }
+  $items = [];
+  foreach (\Drupal::entityTypeManager()->getStorage('node')->loadMultiple($ids) as $slide) {
+    $item = ['#type' => 'container', '#attributes' => ['class' => ['uni-slide']]];
+    $image = $slide->get(ModelManager::fieldName('uni_slide', 'image'));
+    if (!$image->isEmpty() && $image->entity) {
+      $item['image'] = [
+        '#theme' => 'image',
+        '#uri' => $image->entity->getFileUri(),
+        '#alt' => (string) $image->alt,
+      ];
+    }
+    $item['title'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $slide->label()];
+    if (!$slide->get('field_uni_summary')->isEmpty()) {
+      $item['text'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => strip_tags((string) $slide->get('field_uni_summary')->value)];
+    }
+    $link = $slide->get(ModelManager::fieldName('uni_slide', 'link'));
+    if (!$link->isEmpty()) {
+      $text = (string) $slide->get(ModelManager::fieldName('uni_slide', 'link_text'))->value;
+      $item['link'] = ['#type' => 'link', '#title' => $text ?: t('Learn more'), '#url' => Url::fromUri($link->uri), '#attributes' => ['class' => ['button']]];
+    }
+    $items[] = $item;
+  }
+  $controls = [
+    '#type' => 'container',
+    '#attributes' => ['class' => ['uni-slides-controls']],
+    'prev' => ['#type' => 'html_tag', '#tag' => 'button', '#value' => t('Previous'), '#attributes' => ['type' => 'button', 'class' => ['uni-slides-prev']]],
+    'next' => ['#type' => 'html_tag', '#tag' => 'button', '#value' => t('Next'), '#attributes' => ['type' => 'button', 'class' => ['uni-slides-next']]],
+  ];
+  if ($autoplay) {
+    $controls['pause'] = ['#type' => 'html_tag', '#tag' => 'button', '#value' => t('Pause'), '#attributes' => ['type' => 'button', 'class' => ['uni-slides-pause'], 'aria-pressed' => 'false', 'data-play' => t('Play')]];
+  }
+  return [
+    '#type' => 'html_tag',
+    '#tag' => 'section',
+    '#attributes' => ['class' => ['uni-slides'], 'aria-roledescription' => 'carousel', 'aria-label' => t('Highlights'), 'data-autoplay' => $autoplay ? '1' : '0'],
+    'items' => ['#theme' => 'item_list', '#items' => $items],
+    'controls' => $controls,
+    '#attached' => ['library' => ['uni_slides/slides']],
+    '#cache' => $cache,
+  ];
+}
+
+/**
+ * Places the slides block on the front page of the default theme.
+ */
+function uni_slides_place_block(): void {
+  $theme = \Drupal::config('system.theme')->get('default');
+  $id = $theme . '_uni_slides';
+  $regions = array_keys(system_region_list($theme));
+  if (Block::load($id) || !in_array('highlighted', $regions, TRUE)) {
+    return;
+  }
+  Block::create([
+    'id' => $id,
+    'theme' => $theme,
+    'region' => 'highlighted',
+    'plugin' => 'uni_slides',
+    'settings' => ['label' => 'Highlights', 'label_display' => '0', 'autoplay' => FALSE],
+    'visibility' => ['request_path' => ['id' => 'request_path', 'pages' => '<front>', 'negate' => FALSE]],
+    'dependencies' => ['enforced' => ['module' => ['uni_slides']]],
+  ])->save();
+}
+
+/**
+ * Implements hook_uni_models_built().
+ */
+function uni_slides_uni_models_built(): void {
+  uni_slides_place_block();
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_slides_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing && in_array('uni_slides', $modules, TRUE)) {
+    uni_slides_place_block();
+  }
+}

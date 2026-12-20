@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * @file
+ * Facts & figures band.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\uni_core\BlockPlacer;
+
+/**
+ * Render array of the figures band.
+ */
+function uni_stats_build(int $limit = 6): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'uni_stat')->condition('status', 1)->sort('field_stat_order')->sort('title')->range(0, $limit)->execute();
+  $cache = ['tags' => ['node_list:uni_stat']];
+  if (!$ids) {
+    return ['#cache' => $cache];
+  }
+  $html = '<section class="uni-stats" aria-label="' . Html::escape((string) t('By the numbers')) . '"><ul>';
+  foreach ($storage->loadMultiple($ids) as $n) {
+    $text = '<strong class="uni-stat-value">' . Html::escape((string) $n->get('field_stat_value')->value) . '</strong> <span class="uni-stat-label">' . Html::escape((string) $n->label()) . '</span>';
+    $link = (string) $n->get('field_stat_link')->uri;
+    $html .= '<li>' . (str_starts_with($link, 'https://') || str_starts_with($link, 'internal:/') ? '<a href="' . Html::escape(str_replace('internal:', '', $link)) . '">' . $text . '</a>' : $text) . '</li>';
+  }
+  return ['#markup' => $html . '</ul></section>', '#allowed_tags' => ['section', 'ul', 'li', 'a', 'strong', 'span'], '#cache' => $cache];
+}
+
+/**
+ * Implements hook_uni_models_built().
+ */
+function uni_stats_uni_models_built(): void {
+  BlockPlacer::place('uni_stats', 'uni_stats', 'highlighted', 10);
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_stats_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing && in_array('uni_stats', $modules, TRUE)) {
+    BlockPlacer::place('uni_stats', 'uni_stats', 'highlighted', 10);
+  }
+}

@@ -1,0 +1,11 @@
+name: University Accessibility
+type: module
+description: 'WCAG 2.1 AA / ADA Title II baseline: checks content on save (alt text,
+  headings, link text, tables, iframes, new-window links, documents) and shows problems
+  to editors.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Platform
+uni_required: true

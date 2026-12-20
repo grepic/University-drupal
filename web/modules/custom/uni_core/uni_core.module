@@ -1,0 +1,80 @@
+<?php
+
+/**
+ * @file
+ * University Core: builds the content model of uni_* feature modules on install.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_core_modules_installed(array $modules, bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  /** @var \Drupal\uni_core\ModelManager $manager */
+  $manager = \Drupal::service('uni_core.model');
+  // When uni_core itself is installed, pick up features that were already on.
+  if (in_array('uni_core', $modules, TRUE)) {
+    $modules = array_keys(\Drupal::moduleHandler()->getModuleList());
+  }
+  foreach ($modules as $module) {
+    $manager->install($module);
+  }
+}
+
+/**
+ * Implements hook_help().
+ */
+function uni_core_help(string $route_name): ?string {
+  if ($route_name === 'uni_core.features') {
+    return '<p>' . t('Each feature is a module. Switch features on or off on the Extend page, with "drush uni:enable / uni:disable", or apply a whole site profile with "drush uni:profile".') . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Render array for a [uni_…] code from the module that provides it, or NULL.
+ *
+ * Modules implement hook_uni_shortcode(string $name): ?array.
+ */
+function uni_core_shortcode(string $name): ?array {
+  $found = NULL;
+  \Drupal::moduleHandler()->invokeAllWith('uni_shortcode', static function (callable $hook) use ($name, &$found): void {
+    if ($found === NULL) {
+      $found = $hook($name);
+    }
+  });
+  return $found;
+}
+
+/**
+ * Switches the [uni_…] code filter on in the Basic HTML text format.
+ */
+function uni_core_enable_shortcodes(): void {
+  $format = \Drupal::entityTypeManager()->getStorage('filter_format')->load('basic_html');
+  if ($format && !($format->filters('uni_shortcodes')->status ?? FALSE)) {
+    $format->setFilterConfig('uni_shortcodes', ['status' => TRUE, 'weight' => 100]);
+    $format->save();
+  }
+}
+
+/**
+ * Implements hook_uni_models_built().
+ */
+function uni_core_uni_models_built(): void {
+  uni_core_enable_shortcodes();
+}
+
+/**
+ * Implements hook_uni_shortcode() for codes every site has.
+ */
+function uni_core_uni_shortcode(string $name): ?array {
+  return match ($name) {
+    'uni_quick_links' => function_exists('uni_departments_quick_links_build') ? uni_departments_quick_links_build() : NULL,
+    'uni_stats' => function_exists('uni_stats_build') ? uni_stats_build() : NULL,
+    default => NULL,
+  };
+}

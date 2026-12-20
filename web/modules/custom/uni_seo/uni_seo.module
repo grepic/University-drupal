@@ -1,0 +1,67 @@
+<?php
+
+/**
+ * @file
+ * Meta tags and structured data.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_page_attachments().
+ */
+function uni_seo_page_attachments(array &$attachments): void {
+  $route = \Drupal::routeMatch();
+  $site = \Drupal::config('system.site');
+  $graph = [];
+  if ($route->getRouteName() === '<front>' || \Drupal::service('path.matcher')->isFrontPage()) {
+    $graph[] = ['@type' => 'GovernmentOrganization', 'name' => $site->get('name'), 'url' => \Drupal::request()->getSchemeAndHttpHost() . '/'];
+  }
+  $node = $route->getParameter('node');
+  if ($node instanceof NodeInterface && $route->getRouteName() === 'entity.node.canonical') {
+    $summary = $node->hasField('field_uni_summary') ? trim((string) $node->get('field_uni_summary')->value) : '';
+    $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+    $meta = ['og:title' => $node->label(), 'og:url' => $url, 'og:type' => 'article', 'og:site_name' => $site->get('name')];
+    if ($summary !== '') {
+      $meta['description'] = mb_substr($summary, 0, 160);
+      $meta['og:description'] = mb_substr($summary, 0, 300);
+    }
+    foreach ($meta as $name => $content) {
+      $attr = str_starts_with($name, 'og:') ? 'property' : 'name';
+      $attachments['#attached']['html_head'][] = [['#tag' => 'meta', '#attributes' => [$attr => $name, 'content' => $content]], 'uni_seo_' . $name];
+    }
+    $node_graph = uni_seo_node_schema($node, $url);
+    if ($node_graph) {
+      $graph[] = $node_graph;
+    }
+  }
+  if ($graph) {
+    $attachments['#attached']['html_head'][] = [[
+      '#tag' => 'script',
+      '#attributes' => ['type' => 'application/ld+json'],
+      '#value' => json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG),
+    ], 'uni_seo_jsonld'];
+  }
+}
+
+/**
+ * schema.org node for a university content item.
+ */
+function uni_seo_node_schema(NodeInterface $node, string $url): array {
+  $get = fn(string $f) => $node->hasField($f) && !$node->get($f)->isEmpty() ? (string) $node->get($f)->value : '';
+  $iso = fn(string $v) => $v ? (new \DateTimeImmutable($v, new \DateTimeZone('UTC')))->format(DATE_ATOM) : '';
+  $org = ['@type' => 'GovernmentOrganization', 'name' => \Drupal::config('system.site')->get('name')];
+  return array_filter(match ($node->bundle()) {
+    'uni_news' => ['@type' => 'NewsArticle', 'headline' => $node->label(), 'url' => $url, 'datePublished' => date(DATE_ATOM, (int) $node->getCreatedTime()), 'dateModified' => date(DATE_ATOM, (int) $node->getChangedTime()), 'publisher' => $org],
+    'uni_event' => ['@type' => 'Event', 'name' => $node->label(), 'url' => $url, 'startDate' => $iso($get('field_event_start')), 'endDate' => $iso($get('field_event_end')), 'location' => $get('field_event_location') ? ['@type' => 'Place', 'name' => $get('field_event_location'), 'address' => $get('field_event_address')] : NULL, 'organizer' => $org],
+    'uni_meeting' => ['@type' => 'Event', 'name' => $node->label(), 'url' => $url, 'startDate' => $iso($get('field_meeting_start')), 'location' => $get('field_meeting_location')],
+    'uni_job' => ['@type' => 'JobPosting', 'title' => $node->label(), 'datePosted' => date('Y-m-d', (int) $node->getCreatedTime()), 'validThrough' => $get('field_job_closing_date'), 'employmentType' => $get('field_job_employment_type'), 'hiringOrganization' => $org, 'description' => strip_tags($get('field_uni_body'))],
+    'uni_department' => ['@type' => 'GovernmentOffice', 'name' => $node->label(), 'url' => $url, 'telephone' => $get('field_department_phone'), 'email' => $get('field_department_email')],
+    'uni_service' => ['@type' => 'GovernmentService', 'name' => $node->label(), 'url' => $url, 'provider' => $org],
+    'uni_document' => ['@type' => 'DigitalDocument', 'name' => $node->label(), 'url' => $url],
+    'uni_listing' => ['@type' => 'TouristAttraction', 'name' => $node->label(), 'url' => $url, 'address' => $get('field_listing_address')],
+    default => [],
+  });
+}

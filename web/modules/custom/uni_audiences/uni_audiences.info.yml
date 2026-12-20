@@ -1,0 +1,8 @@
+name: University Audiences
+type: module
+description: 'Navigation by audience: future students (first-year, transfer, graduate, adult, military, international), current students, parents and families, alumni, faculty and staff, visitors. Tag pages, services, news, events, programs, FAQ and documents; [uni_audience_nav] shows the "Information for" menu.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Content

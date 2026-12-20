@@ -1,0 +1,77 @@
+<?php
+
+/**
+ * @file
+ * Sends chosen form answers to the admissions CRM.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+use Drupal\uni_crm\Crm;
+
+/**
+ * Sends one submission; TRUE when the CRM answered 2xx.
+ */
+function uni_crm_send(NodeInterface $form, array $values, array $tracking = [], string $program = ''): bool {
+  $c = \Drupal::config('uni_crm.settings');
+  $endpoint = (string) $c->get('endpoint');
+  if (!str_starts_with($endpoint, 'https://')) {
+    return FALSE;
+  }
+  $referer = (string) \Drupal::request()->headers->get('referer', '');
+  $payload = Crm::payload($values, Crm::mapping((string) $c->get('mapping')), $tracking, [
+    'form' => (string) $form->label(),
+    'program' => $program,
+    'page' => str_starts_with($referer, 'https://') || str_starts_with($referer, 'http://') ? $referer : '',
+  ]);
+  $headers = [];
+  if (preg_match('/^([A-Za-z0-9-]{1,60}):\s*(.{1,500})$/', (string) $c->get('header'), $m)) {
+    $headers[$m[1]] = $m[2];
+  }
+  $options = ['headers' => $headers, 'timeout' => 8, 'http_errors' => FALSE];
+  if ($c->get('format') === 'form') {
+    $options['form_params'] = $payload;
+  }
+  else {
+    $options['json'] = $payload;
+  }
+  try {
+    $code = \Drupal::httpClient()->post($endpoint, $options)->getStatusCode();
+    $error = '';
+  }
+  catch (\Throwable $e) {
+    $code = 0;
+    $error = $e->getMessage();
+  }
+  $ok = $code >= 200 && $code < 300;
+  if (!$ok) {
+    $log = (array) \Drupal::state()->get('uni_crm.log', []);
+    $log[] = ['time' => date('c'), 'form' => (int) $form->id(), 'code' => $code, 'err' => mb_substr($error, 0, 200)];
+    \Drupal::state()->set('uni_crm.log', array_slice($log, -20));
+    \Drupal::logger('uni_crm')->warning('CRM send failed for form @id: HTTP @code @err', ['@id' => $form->id(), '@code' => $code, '@err' => $error]);
+  }
+  return $ok;
+}
+
+/**
+ * Implements hook_uni_forms_submitted().
+ */
+function uni_crm_uni_forms_submitted(NodeInterface $form, array $values): void {
+  if (!$form->hasField('field_form_crm') || !$form->get('field_form_crm')->value) {
+    return;
+  }
+  $post = \Drupal::request()->request;
+  $tracking = Crm::tracking($post->has('uni_utm') ? $post->all('uni_utm') : []);
+  $program = preg_replace('/[^a-z0-9-]/', '', strtolower((string) $post->get('uni_program', '')));
+  uni_crm_send($form, $values, $tracking, (string) $program);
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function uni_crm_page_attachments(array &$attachments): void {
+  if (!\Drupal::service('router.admin_context')->isAdminRoute()) {
+    $attachments['#attached']['library'][] = 'uni_crm/utm';
+  }
+}

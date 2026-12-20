@@ -1,0 +1,38 @@
+types:
+  uni_board:
+    label: Board or commission
+    label_plural: Boards & commissions
+    description: A board, commission or committee.
+    path: boards
+    sort:
+      field: title
+      order: ASC
+    fields:
+      members:
+        type: textarea
+        label: Members
+        help: 'One per line: Name, role, term ends.'
+      schedule:
+        type: text
+        label: Meets
+      seats:
+        type: number
+        label: Seats
+      vacancies:
+        type: number
+        label: Open seats
+      apply_url:
+        type: url
+        label: Apply online (outside system)
+      form:
+        type: post
+        label: Application form
+        bundle: uni_form
+        help: A form from Online forms, shown under the text. Set a limit on the form to close it when places run out.
+      staff_contact:
+        type: email
+        label: Staff contact
+      authority:
+        type: text
+        label: Created by
+        help: Ordinance or charter section.

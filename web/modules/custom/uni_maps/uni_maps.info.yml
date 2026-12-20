@@ -1,0 +1,9 @@
+name: University Maps & GIS
+type: module
+description: Locations with an accessible Leaflet/OpenStreetMap map page (with a text
+  list of the same places).
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Engagement

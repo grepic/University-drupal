@@ -1,0 +1,38 @@
+<?php
+
+/**
+ * @file
+ * Adds GA4 with Consent Mode v2 to public pages.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Valid GA4 measurement ID, or ''.
+ */
+function uni_analytics_clean_id(string $id): string {
+  $id = strtoupper(trim($id));
+  return preg_match('/^G-[A-Z0-9]{4,12}$/', $id) ? $id : '';
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function uni_analytics_page_attachments(array &$attachments): void {
+  $config = \Drupal::config('uni_analytics.settings');
+  $attachments['#cache']['tags'][] = 'config:uni_analytics.settings';
+  $id = uni_analytics_clean_id((string) $config->get('ga4'));
+  if ($id === '' || \Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  $banner = $config->get('consent') !== 'none';
+  $inline = "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+    . "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'" . ($banner ? 'denied' : 'granted') . "'});"
+    . "(function(){var m=document.cookie.match(/(?:^|; )uni_consent=(granted|denied)/);if(m&&m[1]==='granted'){gtag('consent','update',{analytics_storage:'granted'});}})();"
+    . "gtag('js',new Date());gtag('config'," . json_encode($id) . ",{anonymize_ip:true});";
+  $attachments['#attached']['html_head'][] = [['#tag' => 'script', '#value' => $inline, '#weight' => -100], 'uni_analytics_inline'];
+  $attachments['#attached']['html_head'][] = [['#tag' => 'script', '#attributes' => ['async' => TRUE, 'src' => 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode($id)], '#weight' => -99], 'uni_analytics_gtag'];
+  if ($banner) {
+    $attachments['#attached']['library'][] = 'uni_analytics/consent';
+  }
+}

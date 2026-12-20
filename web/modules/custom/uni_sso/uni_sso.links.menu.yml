@@ -1,0 +1,5 @@
+uni_sso.settings:
+  title: 'Single sign-on'
+  description: 'Identity provider, allowed domains and role mapping.'
+  route_name: uni_sso.settings
+  parent: uni_core.features

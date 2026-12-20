@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Adds a second language and makes university content translatable.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function uni_multilingual_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  uni_multilingual_setup();
+}

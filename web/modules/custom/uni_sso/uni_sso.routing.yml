@@ -1,0 +1,31 @@
+uni_sso.settings:
+  path: '/admin/config/uni/sso'
+  defaults:
+    _form: '\Drupal\uni_sso\Form\SettingsForm'
+    _title: 'Single sign-on'
+  requirements:
+    _permission: 'administer site configuration'
+uni_sso.login:
+  path: '/sso/login'
+  defaults:
+    _controller: '\Drupal\uni_sso\Controller\SsoController::login'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+  options:
+    no_cache: TRUE
+uni_sso.callback:
+  path: '/sso/callback'
+  defaults:
+    _controller: '\Drupal\uni_sso\Controller\SsoController::callback'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+  options:
+    no_cache: TRUE
+uni_sso.server:
+  path: '/sso/server'
+  defaults:
+    _controller: '\Drupal\uni_sso\Controller\SsoController::server'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+  options:
+    no_cache: TRUE

@@ -1,0 +1,14 @@
+services:
+  uni_core.model:
+    class: Drupal\uni_core\ModelManager
+    arguments: ['@entity_type.manager', '@extension.list.module', '@entity_display.repository', '@module_handler']
+  uni_core.uninstall_validator:
+    class: Drupal\uni_core\FeatureUninstallValidator
+    arguments: ['@uni_core.model', '@entity_type.manager', '@string_translation']
+    tags:
+      - { name: module_install.uninstall_validator }
+  uni_core.recipe_subscriber:
+    class: Drupal\uni_core\EventSubscriber\RecipeSubscriber
+    arguments: ['@uni_core.model', '@module_handler']
+    tags:
+      - { name: event_subscriber }

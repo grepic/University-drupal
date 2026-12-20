@@ -1,0 +1,42 @@
+types:
+  uni_job:
+    label: Job
+    label_plural: Jobs
+    description: Open positions.
+    path: jobs
+    sort:
+      field: closing_date
+      order: ASC
+    upcoming: closing_date
+    vocabularies:
+    - uni_job_category
+    fields:
+      department:
+        type: post
+        label: Department
+        bundle: uni_department
+      closing_date:
+        type: date
+        label: Closing date
+      salary:
+        type: text
+        label: Salary
+      employment_type:
+        type: select
+        label: Employment type
+        options:
+          FULL_TIME: Full time
+          PART_TIME: Part time
+          TEMPORARY: Temporary
+          SEASONAL: Seasonal
+          INTERN: Internship
+      location:
+        type: text
+        label: Location
+      apply_url:
+        type: url
+        label: Apply
+vocabularies:
+  uni_job_category:
+    label: Job categories
+    terms: []

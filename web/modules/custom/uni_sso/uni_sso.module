@@ -1,0 +1,37 @@
+<?php
+
+/**
+ * @file
+ * Adds the single sign-on button to the login form.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+
+/**
+ * Whether SSO is configured.
+ */
+function uni_sso_enabled(): bool {
+  $c = \Drupal::config('uni_sso.settings');
+  return $c->get('issuer') && $c->get('client_id') && $c->get('client_secret');
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_login_form.
+ */
+function uni_sso_form_user_login_form_alter(array &$form, FormStateInterface $form_state): void {
+  $form['#cache']['tags'][] = 'config:uni_sso.settings';
+  $server = (bool) \Drupal::config('uni_sso.settings')->get('server_email');
+  if (!uni_sso_enabled() && !$server) {
+    return;
+  }
+  $form['uni_sso'] = [
+    '#type' => 'link',
+    '#title' => \Drupal::config('uni_sso.settings')->get('button') ?: t('Sign in with your organization account'),
+    '#url' => Url::fromRoute(uni_sso_enabled() ? 'uni_sso.login' : 'uni_sso.server'),
+    '#attributes' => ['class' => ['button', 'button--primary']],
+    '#weight' => -100,
+  ];
+}

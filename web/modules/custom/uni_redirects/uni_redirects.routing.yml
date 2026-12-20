@@ -1,0 +1,8 @@
+uni_redirects.api:
+  path: '/api/uni/redirect'
+  defaults:
+    _controller: '\Drupal\uni_redirects\Controller\RedirectApi::lookup'
+  requirements:
+    _permission: 'access content'
+  options:
+    no_cache: TRUE

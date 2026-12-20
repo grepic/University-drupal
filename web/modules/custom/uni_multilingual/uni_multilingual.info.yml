@@ -1,0 +1,10 @@
+name: University Multilingual
+type: module
+description: 'Translated content for every university content type with core Language and Content Translation: Spanish added by default, hreflang links, a language switcher in the header.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:language
+- drupal:content_translation
+uni_group: Platform

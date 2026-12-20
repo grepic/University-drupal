@@ -1,0 +1,40 @@
+uni_newsletter.signup:
+  path: '/newsletter'
+  defaults:
+    _form: '\Drupal\uni_newsletter\Form\SignupForm'
+    _title: 'Get email updates'
+  requirements:
+    _permission: 'access content'
+uni_newsletter.link:
+  path: '/newsletter/{action}'
+  defaults:
+    _controller: '\Drupal\uni_newsletter\Controller\NewsletterController::link'
+  requirements:
+    _permission: 'access content'
+    action: 'confirm|unsubscribe'
+  options:
+    no_cache: TRUE
+uni_newsletter.admin:
+  path: '/admin/config/uni/newsletter'
+  defaults:
+    _form: '\Drupal\uni_newsletter\Form\SettingsForm'
+    _title: 'Email updates'
+  requirements:
+    _permission: 'administer site configuration'
+uni_newsletter.export:
+  path: '/admin/config/uni/newsletter/export'
+  defaults:
+    _controller: '\Drupal\uni_newsletter\Controller\NewsletterController::export'
+  requirements:
+    _permission: 'administer site configuration'
+    _csrf_token: 'TRUE'
+uni_newsletter.api:
+  path: '/api/uni/subscribe'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\uni_newsletter\Controller\ApiController::subscribe'
+  requirements:
+    _permission: 'access content'
+    _format: 'json'
+  options:
+    no_cache: TRUE

@@ -1,0 +1,9 @@
+name: University Jobs
+type: module
+description: Job postings with closing dates and apply links.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- uni_departments:uni_departments
+uni_group: Content

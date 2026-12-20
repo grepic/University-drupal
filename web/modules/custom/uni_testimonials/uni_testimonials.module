@@ -1,0 +1,23 @@
+<?php
+
+/**
+ * @file
+ * A testimonial can only be published with the person's consent.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node.
+ */
+function uni_testimonials_node_presave(NodeInterface $node): void {
+  if ($node->bundle() === 'uni_testimonial' && $node->isPublished() && !$node->get('field_testimonial_consent')->value) {
+    $node->setUnpublished();
+    if ($node->hasField('moderation_state') && !$node->get('moderation_state')->isEmpty()) {
+      $node->set('moderation_state', 'draft');
+    }
+    \Drupal::messenger()->addWarning(t('The testimonial was saved as unpublished because the consent box is not ticked.'));
+  }
+}

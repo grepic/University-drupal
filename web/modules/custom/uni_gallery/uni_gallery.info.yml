@@ -1,0 +1,9 @@
+name: University Media Gallery
+type: module
+description: "Photo albums, videos, audio, oral histories and stories with transcripts, grouped in collections. Stories sent by the public stay unpublished until the person's consent is ticked."
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:image
+uni_group: Content

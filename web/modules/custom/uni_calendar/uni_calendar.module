@@ -1,0 +1,93 @@
+<?php
+
+/**
+ * @file
+ * Academic calendar list and iCalendar file.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Render\Markup;
+
+/**
+ * Calendar date nodes that end on or after $from, in date order.
+ *
+ * @return \Drupal\node\NodeInterface[]
+ */
+function uni_calendar_dates(string $from = ''): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'uni_term_date')->condition('status', 1)->sort('field_term_date_date')->range(0, 300)->execute();
+  $nodes = array_values($storage->loadMultiple($ids));
+  if ($from !== '') {
+    $nodes = array_values(array_filter($nodes, static fn($n) => max((string) $n->get('field_term_date_date')->value, (string) $n->get('field_term_date_end')->value) >= $from));
+  }
+  return $nodes;
+}
+
+/**
+ * "Mon, Aug 24, 2027" or a range.
+ */
+function uni_calendar_when($node): string {
+  $fmt = static fn(string $d): string => (new \DateTimeImmutable($d . ' 12:00', new \DateTimeZone('UTC')))->format('D, M j, Y');
+  $start = (string) $node->get('field_term_date_date')->value;
+  $end = (string) $node->get('field_term_date_end')->value;
+  return $end && $end !== $start ? $fmt($start) . ' – ' . $fmt($end) : $fmt($start);
+}
+
+/**
+ * All-day events in iCalendar format.
+ */
+function uni_calendar_ics(array $nodes, string $host): string {
+  $esc = static fn(string $s): string => str_replace(['\\', ';', ',', "\n"], ['\\\\', '\\;', '\\,', '\\n'], $s);
+  $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Grepic//University Academic Calendar//EN', 'CALSCALE:GREGORIAN'];
+  foreach ($nodes as $n) {
+    $start = (string) $n->get('field_term_date_date')->value;
+    $end = (string) $n->get('field_term_date_end')->value ?: $start;
+    $lines[] = 'BEGIN:VEVENT';
+    $lines[] = 'UID:term-date-' . $n->id() . '@' . $host;
+    $lines[] = 'DTSTAMP:' . gmdate('Ymd\THis\Z', (int) $n->getChangedTime());
+    $lines[] = 'DTSTART;VALUE=DATE:' . str_replace('-', '', $start);
+    $lines[] = 'DTEND;VALUE=DATE:' . (new \DateTimeImmutable($end . ' 12:00', new \DateTimeZone('UTC')))->modify('+1 day')->format('Ymd');
+    $lines[] = 'SUMMARY:' . $esc((string) $n->label());
+    $lines[] = 'END:VEVENT';
+  }
+  $lines[] = 'END:VCALENDAR';
+  return implode("\r\n", $lines) . "\r\n";
+}
+
+/**
+ * The calendar grouped by term, upcoming dates only.
+ */
+function uni_calendar_build(): array {
+  $cache = ['tags' => ['node_list:uni_term_date'], 'max-age' => 86400];
+  $today = (new \DateTimeImmutable('now', new \DateTimeZone(\Drupal::config('system.date')->get('timezone.default') ?: 'UTC')))->format('Y-m-d');
+  $nodes = uni_calendar_dates($today);
+  if (!$nodes) {
+    return ['#markup' => Html::escape((string) t('No upcoming dates.')), '#cache' => $cache];
+  }
+  $defs = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', 'uni_term_date');
+  $kinds = isset($defs['field_term_date_category']) ? (array) $defs['field_term_date_category']->getSetting('allowed_values') : [];
+  $groups = [];
+  foreach ($nodes as $n) {
+    $term = $n->hasField('field_term') && $n->get('field_term')->entity ? (string) $n->get('field_term')->entity->label() : (string) t('Other dates');
+    $groups[$term][] = $n;
+  }
+  $html = '<div class="uni-academic-calendar">';
+  foreach ($groups as $name => $items) {
+    $html .= '<h2>' . Html::escape($name) . '</h2><table><thead><tr><th scope="col">' . Html::escape((string) t('Date')) . '</th><th scope="col">' . Html::escape((string) t('What')) . '</th><th scope="col">' . Html::escape((string) t('Kind')) . '</th></tr></thead><tbody>';
+    foreach ($items as $n) {
+      $html .= '<tr><td>' . Html::escape(uni_calendar_when($n)) . '</td><td>' . Html::escape((string) $n->label()) . '</td><td>' . Html::escape((string) ($kinds[(string) $n->get('field_term_date_category')->value] ?? '')) . '</td></tr>';
+    }
+    $html .= '</tbody></table>';
+  }
+  $html .= '<p><a href="/academic-calendar/calendar.ics">' . Html::escape((string) t('Subscribe to the academic calendar (.ics)')) . '</a></p></div>';
+  return ['#markup' => Markup::create($html), '#cache' => $cache];
+}
+
+/**
+ * Implements hook_uni_shortcode().
+ */
+function uni_calendar_uni_shortcode(string $name): ?array {
+  return $name === 'uni_academic_calendar' ? uni_calendar_build() : NULL;
+}

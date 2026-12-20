@@ -1,0 +1,9 @@
+name: University Bids & RFPs
+type: module
+description: Procurement notices with deadlines and documents; open bids close automatically
+  after the deadline.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Content

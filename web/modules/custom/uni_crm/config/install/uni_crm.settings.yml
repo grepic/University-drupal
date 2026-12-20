@@ -1,0 +1,4 @@
+endpoint: ''
+format: json
+header: ''
+mapping: "first_name = first\nlast_name = last\nemail = email\nprogram = program"

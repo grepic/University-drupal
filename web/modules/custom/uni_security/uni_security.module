@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * @file
+ * University Security.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_page_attachments_alter().
+ */
+function uni_security_page_attachments_alter(array &$attachments): void {
+  foreach ($attachments['#attached']['html_head'] ?? [] as $key => $item) {
+    if (($item[1] ?? '') === 'system_meta_generator') {
+      unset($attachments['#attached']['html_head'][$key]);
+    }
+  }
+}

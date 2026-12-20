@@ -1,0 +1,48 @@
+<?php
+
+/**
+ * @file
+ * Alert banner.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
+
+/**
+ * Active alerts, most severe first.
+ *
+ * @return \Drupal\node\NodeInterface[]
+ */
+function uni_alerts_active(): array {
+  $now = (new DrupalDateTime('now', 'UTC'))->format(DateTimeItemInterface::DATETIME_STORAGE_FORMAT);
+  $query = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'uni_alert')->condition('status', 1)->range(0, 10);
+  $or = $query->orConditionGroup()->notExists('field_alert_expires')->condition('field_alert_expires', $now, '>');
+  $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($query->condition($or)->execute());
+  $rank = ['emergency' => 0, 'warning' => 1, 'info' => 2];
+  usort($nodes, fn($a, $b) => ($rank[$a->get('field_alert_severity')->value] ?? 3) <=> ($rank[$b->get('field_alert_severity')->value] ?? 3));
+  return $nodes;
+}
+
+/**
+ * Implements hook_page_top().
+ */
+function uni_alerts_page_top(array &$page_top): void {
+  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+  $items = [];
+  foreach (uni_alerts_active() as $node) {
+    $sev = $node->get('field_alert_severity')->value ?: 'info';
+    $link = $node->get('field_alert_link')->isEmpty() ? '' : ' <a href="' . Html::escape($node->get('field_alert_link')->uri) . '">' . t('More information') . '</a>';
+    $body = $node->get('field_uni_summary')->value ?: strip_tags((string) $node->get('field_uni_body')->value);
+    $items[] = '<div class="uni-alert uni-alert--' . Html::escape($sev) . '"' . ($sev === 'emergency' ? ' role="alert"' : '') . '><strong>' . Html::escape($node->label()) . '</strong> ' . Html::escape($body) . $link . '</div>';
+  }
+  $page_top['uni_alerts'] = [
+    '#markup' => $items ? '<section class="uni-alerts" aria-label="' . t('Alerts') . '">' . implode('', $items) . '</section>' : '',
+    '#attached' => ['library' => ['uni_alerts/banner']],
+    '#cache' => ['tags' => ['node_list:uni_alert'], 'max-age' => 300],
+  ];
+}

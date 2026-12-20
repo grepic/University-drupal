@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * Updates for uni_core.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds the basic page type (with an optional form under the text) to existing sites.
+ */
+function uni_core_update_11001(): void {
+  \Drupal::service('uni_core.model')->install('uni_core');
+}
+
+/**
+ * Switches on the [uni_…] code filter in Basic HTML.
+ */
+function uni_core_update_11002(): void {
+  uni_core_enable_shortcodes();
+}

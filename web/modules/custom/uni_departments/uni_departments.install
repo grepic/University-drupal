@@ -1,0 +1,16 @@
+<?php
+
+/**
+ * @file
+ * Updates for uni_departments.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds service icons and the quick links block to existing sites.
+ */
+function uni_departments_update_11001(): void {
+  \Drupal::service('uni_core.model')->install('uni_departments');
+  \Drupal\uni_core\BlockPlacer::place('uni_departments', 'uni_quick_links', 'highlighted', -10);
+}

@@ -1,0 +1,6 @@
+uni_core.features:
+  title: 'University Site features'
+  description: 'Switch uni_* features on or off and see which site profile fits.'
+  route_name: uni_core.features
+  parent: system.admin_config
+  weight: -20

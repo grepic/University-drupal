@@ -1,0 +1,26 @@
+types:
+  uni_news:
+    label: News
+    description: News, press releases and public notices.
+    path: news
+    sort: {}
+    vocabularies:
+    - uni_news_category
+    fields:
+      subtitle:
+        type: text
+        label: Subtitle
+      source_url:
+        type: url
+        label: Original source
+      media_contact:
+        type: text
+        label: Media contact
+vocabularies:
+  uni_news_category:
+    label: News categories
+    terms:
+    - Announcements
+    - Press releases
+    - Stories
+    - Public notices

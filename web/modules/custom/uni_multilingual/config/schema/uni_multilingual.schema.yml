@@ -1,0 +1,7 @@
+block.settings.uni_translate:
+  type: block_settings
+  label: 'Machine translation button'
+  mapping:
+    languages:
+      type: string
+      label: 'Language codes'

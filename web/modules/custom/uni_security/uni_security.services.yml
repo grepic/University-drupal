@@ -1,0 +1,5 @@
+services:
+  uni_security.headers:
+    class: Drupal\uni_security\EventSubscriber\SecurityHeaders
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * Updates for uni_events.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds the department calendar field to existing sites.
+ */
+function uni_events_update_11001(): void {
+  \Drupal::service('uni_core.model')->install('uni_events');
+}

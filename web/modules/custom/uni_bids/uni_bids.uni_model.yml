@@ -1,0 +1,51 @@
+types:
+  uni_bid:
+    label: Bid
+    label_plural: Bids & RFPs
+    description: 'Solicitations: RFPs, RFQs, ITBs.'
+    path: bids
+    sort:
+      field: due
+      order: ASC
+    vocabularies:
+    - uni_bid_category
+    fields:
+      number:
+        type: text
+        label: Solicitation number
+        required: true
+      status:
+        type: select
+        label: Status
+        options:
+          open: Open
+          closed: Closed
+          awarded: Awarded
+          cancelled: Cancelled
+      due:
+        type: datetime
+        label: Responses due
+        required: true
+      questions_due:
+        type: datetime
+        label: Questions due
+      prebid:
+        type: datetime
+        label: Pre-bid meeting
+      documents:
+        type: attachment
+        label: Solicitation document
+      portal_url:
+        type: url
+        label: Submit / e-procurement portal
+      contact_email:
+        type: email
+        label: Contact
+vocabularies:
+  uni_bid_category:
+    label: Bid categories
+    terms:
+    - Construction
+    - Professional services
+    - Goods
+    - Technology

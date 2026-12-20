@@ -1,0 +1,5 @@
+uni_newsletter.admin:
+  title: 'Email updates'
+  description: 'Topics, subscribers and CSV export.'
+  route_name: uni_newsletter.admin
+  parent: uni_core.features

@@ -1,0 +1,40 @@
+types:
+  uni_location:
+    label: Location
+    label_plural: Locations
+    description: Parks, facilities and other places.
+    path: locations
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - uni_location_type
+    fields:
+      address:
+        type: textarea
+        label: Address
+      lat:
+        type: number
+        label: Latitude
+        required: true
+        hidden: true
+      lng:
+        type: number
+        label: Longitude
+        required: true
+        hidden: true
+      phone:
+        type: tel
+        label: Phone
+      hours:
+        type: textarea
+        label: Hours
+vocabularies:
+  uni_location_type:
+    label: Location types
+    terms:
+    - Parks
+    - Facilities
+    - Libraries
+    - Public safety
+    - Schools

@@ -1,0 +1,9 @@
+name: University Academics
+type: module
+description: 'For universities, colleges and law schools: degrees and programs with Apply, Request information and Visit links, a course catalog, centers and clinics, colleges and subject areas, and faculty profile fields (expertise, education, publications, office hours, CV) on the Directory.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- uni_directory:uni_directory
+uni_group: Sector

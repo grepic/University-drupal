@@ -1,0 +1,5 @@
+.uni-consent { position: fixed; inset: auto 1rem 1rem 1rem; z-index: 100; max-width: 40rem; margin: 0 auto; padding: 1rem 1.25rem; background: #111827; color: #fff; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.uni-consent p { margin: 0 0 .75rem; }
+.uni-consent button { font: inherit; font-weight: 700; padding: .6rem 1rem; min-height: 44px; border-radius: 4px; border: 2px solid #fff; background: #fff; color: #111827; cursor: pointer; }
+.uni-consent button + button { background: transparent; color: #fff; }
+.uni-consent button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }

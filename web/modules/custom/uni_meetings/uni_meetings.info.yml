@@ -1,0 +1,8 @@
+name: University Meetings
+type: module
+description: Public meetings with agendas, packets, minutes and recordings.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Content

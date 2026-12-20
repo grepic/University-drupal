@@ -1,0 +1,9 @@
+issuer: ''
+client_id: ''
+client_secret: ''
+domains: ''
+mapping: ''
+groups_claim: groups
+button: 'Sign in with your organization account'
+server_email: ''
+server_groups: ''

@@ -1,0 +1,8 @@
+name: University Academic Calendar
+type: module
+description: 'Term dates and deadlines (classes begin, add/drop, registration, holidays, final exams, commencement) by term, as a list with [uni_academic_calendar] and as a calendar file to subscribe to.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Content

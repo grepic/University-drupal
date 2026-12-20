@@ -1,0 +1,42 @@
+<?php
+
+/**
+ * @file
+ * Install and uninstall for University Portal.
+ */
+
+declare(strict_types=1);
+
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_install().
+ */
+function uni_portal_install(): void {
+  if (!Role::load('uni_member')) {
+    $role = Role::create(['id' => 'uni_member', 'label' => 'Member']);
+    $role->grantPermission('view uni members content');
+    $role->save();
+  }
+  foreach (['administrator', 'editor', 'uni_approver', 'uni_author'] as $rid) {
+    if ($r = Role::load($rid)) {
+      $r->grantPermission('view uni members content')->save();
+    }
+  }
+  uni_portal_attach_field();
+  node_access_rebuild();
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function uni_portal_uninstall(): void {
+  if ($storage = FieldStorageConfig::loadByName('node', 'field_uni_members_only')) {
+    $storage->delete();
+  }
+  if ($role = Role::load('uni_member')) {
+    $role->delete();
+  }
+  node_access_needs_rebuild(TRUE);
+}

@@ -1,0 +1,9 @@
+name: University SSO
+type: module
+description: 'Staff sign-in with the university identity provider: OpenID Connect (Entra ID, Okta, Google Workspace, Keycloak) with PKCE, or Shibboleth / SAML / CAS through the web server (mod_shib, mod_auth_mellon, mod_auth_cas), with an allowed-domain list and group-to-role mapping. Password sign-in stays as a fallback.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+uni_group: Platform
+configure: uni_sso.settings

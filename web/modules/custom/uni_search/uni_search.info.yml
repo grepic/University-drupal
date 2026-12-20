@@ -1,0 +1,10 @@
+name: University Search
+type: module
+description: JSON search API for chatbots and AI assistants with synonyms, plus an
+  llms.txt site map.
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:search
+uni_group: Engagement

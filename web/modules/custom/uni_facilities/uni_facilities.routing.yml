@@ -1,0 +1,12 @@
+uni_facilities.availability:
+  path: '/api/uni/facilities/{node}/availability'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\uni_facilities\Controller\AvailabilityController::busy'
+  requirements:
+    _entity_access: 'node.view'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: entity:node

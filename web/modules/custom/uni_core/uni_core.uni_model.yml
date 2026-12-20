@@ -1,0 +1,11 @@
+types:
+  page:
+    label: Basic page
+    label_plural: Pages
+    description: 'About, contact and other pages that stand on their own.'
+    fields:
+      form:
+        type: post
+        label: Form shown under the text
+        bundle: uni_form
+        help: A form from Online forms, e.g. "Report a concern".

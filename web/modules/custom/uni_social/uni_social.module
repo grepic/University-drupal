@@ -1,0 +1,93 @@
+<?php
+
+/**
+ * @file
+ * Social media profiles and share links.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Url;
+use Drupal\uni_social\Share;
+use Drupal\node\NodeInterface;
+
+/**
+ * Builds a list of links.
+ */
+function uni_social_list(array $links, string $label, string $class): array {
+  $items = [];
+  foreach ($links as $link) {
+    $items[] = [
+      '#type' => 'link',
+      '#title' => $link['name'],
+      '#url' => Url::fromUri($link['url']),
+      '#attributes' => str_starts_with($link['url'], 'mailto:') ? [] : ['rel' => 'noopener', 'target' => '_blank'],
+    ];
+  }
+  return [
+    '#theme' => 'item_list',
+    '#items' => $items,
+    '#title' => $label,
+    '#attributes' => ['class' => [$class]],
+    '#cache' => ['tags' => ['config:uni_social.settings']],
+  ];
+}
+
+/**
+ * Profile links render array.
+ */
+function uni_social_profiles_build(): array {
+  $links = Share::profiles((string) \Drupal::config('uni_social.settings')->get('profiles'));
+  if (!$links) {
+    return ['#cache' => ['tags' => ['config:uni_social.settings']]];
+  }
+  return uni_social_list($links, (string) t('Follow us'), 'uni-social-profiles');
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node: share links on full pages.
+ */
+function uni_social_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  $build['#cache']['tags'][] = 'config:uni_social.settings';
+  if ($view_mode !== 'full' || !$node->isPublished() || !\Drupal::config('uni_social.settings')->get('share')) {
+    return;
+  }
+  $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+  $build['uni_social_share'] = uni_social_list(Share::links($url, (string) $node->label()), (string) t('Share this page'), 'uni-share') + ['#weight' => 90];
+}
+
+/**
+ * Places the profiles block in the default theme's footer.
+ */
+function uni_social_place_block(): void {
+  $theme = \Drupal::config('system.theme')->get('default');
+  $id = $theme . '_uni_social_profiles';
+  if (\Drupal\block\Entity\Block::load($id) || !in_array('footer', array_keys(system_region_list($theme)), TRUE)) {
+    return;
+  }
+  \Drupal\block\Entity\Block::create([
+    'id' => $id,
+    'theme' => $theme,
+    'region' => 'footer',
+    'plugin' => 'uni_social_profiles',
+    'settings' => ['label' => 'Follow us', 'label_display' => '0'],
+    'dependencies' => ['enforced' => ['module' => ['uni_social']]],
+  ])->save();
+}
+
+/**
+ * Implements hook_uni_models_built().
+ */
+function uni_social_uni_models_built(): void {
+  uni_social_place_block();
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_social_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing && in_array('uni_social', $modules, TRUE)) {
+    uni_social_place_block();
+  }
+}

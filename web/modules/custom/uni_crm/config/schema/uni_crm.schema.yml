@@ -1,0 +1,16 @@
+uni_crm.settings:
+  type: config_object
+  label: 'CRM settings'
+  mapping:
+    endpoint:
+      type: string
+      label: 'Endpoint'
+    format:
+      type: string
+      label: 'Format'
+    header:
+      type: string
+      label: 'Authorization header'
+    mapping:
+      type: string
+      label: 'Field mapping'

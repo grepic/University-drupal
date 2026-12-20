@@ -1,0 +1,50 @@
+types:
+  uni_meeting:
+    label: Meeting
+    label_plural: Meetings
+    description: Council, board and commission meetings.
+    path: meetings
+    sort:
+      field: start
+      order: DESC
+    vocabularies:
+    - uni_public_body
+    fields:
+      start:
+        type: datetime
+        label: Date and time
+        required: true
+      status:
+        type: select
+        label: Status
+        options:
+          scheduled: Scheduled
+          cancelled: Cancelled
+          postponed: Postponed
+          held: Held
+      location:
+        type: text
+        label: Location
+      virtual_url:
+        type: url
+        label: Join online
+      agenda:
+        type: attachment
+        label: Agenda
+      packet:
+        type: attachment
+        label: Agenda packet
+      minutes:
+        type: attachment
+        label: Minutes
+      video_url:
+        type: url
+        label: Recording
+vocabularies:
+  uni_public_body:
+    label: Public bodies
+    terms:
+    - City Council
+    - Planning Commission
+    - Board of Directors
+    - Zoning Board of Appeals

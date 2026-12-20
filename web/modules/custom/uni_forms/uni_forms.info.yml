@@ -1,0 +1,9 @@
+name: University Forms
+type: module
+description: 'Accessible online forms that replace PDF forms: simple field definitions, file attachments, error summary, spam protection without CAPTCHA, email notification, stored submissions with reference numbers residents can track at /request-status, and facility bookings without double booking.'
+package: University Site
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:file
+uni_group: Engagement

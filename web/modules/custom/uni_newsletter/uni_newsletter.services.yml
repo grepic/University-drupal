@@ -1,0 +1,4 @@
+services:
+  uni_newsletter.manager:
+    class: Drupal\uni_newsletter\Manager
+    arguments: ['@database', '@config.factory', '@plugin.manager.mail', '@http_client', '@datetime.time', '@private_key']
