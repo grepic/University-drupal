@@ -45,7 +45,7 @@ Legenda: **WP** = University-wordpress, **D** = University-drupal, **N** = Unive
 - [ ] Dev, test, live a nasazení z GitHub Actions
 - [ ] Vyplněný HECVAT Lite a VPAT/ACR po auditu (podklady v docs/)
 - [ ] Zálohy, monitoring, Sentry, runbook předání
-- [ ] Dependabot (otevírá automatické PR, proto až na Markovo ano)
+- [x] Dependabot zapnutý 20. 12. na Markovo ano (balíčky týdně, nejvýš 5 PR; GitHub Actions měsíčně)
 
 ## 4. Obchod a nabídky
 - [ ] Koncepční demo podle plného zadání FSU ITN 6862-6 (zadání je za přihlášením v JAGGAERu)
