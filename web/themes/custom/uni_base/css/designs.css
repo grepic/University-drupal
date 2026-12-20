@@ -14,8 +14,8 @@
   --uni-on-primary: #ffffff;
   --uni-focus: #ffb81c;
   --uni-error: #b0102a;
-  --uni-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --uni-heading-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --uni-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --uni-heading-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --uni-heading: #0c2340;
   --uni-header-bg: #0c2340;
   --uni-header-fg: #ffffff;
@@ -40,8 +40,8 @@
   --uni-on-primary: #ffffff;
   --uni-focus: #e87722;
   --uni-error: #9b1c1c;
-  --uni-font: "Avenir Next", Avenir, "Nunito Sans", "Segoe UI", system-ui, sans-serif;
-  --uni-heading-font: "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
+  --uni-font: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --uni-heading-font: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --uni-heading: #1f4d2b;
   --uni-header-bg: #ffffff;
   --uni-header-fg: #1f4d2b;
@@ -66,8 +66,8 @@
   --uni-on-primary: #ffffff;
   --uni-focus: #ceb888;
   --uni-error: #8b0000;
-  --uni-font: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
-  --uni-heading-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --uni-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --uni-heading-font: "Newsreader", Georgia, "Times New Roman", serif;
   --uni-heading: #5c0f1f;
   --uni-header-bg: #ffffff;
   --uni-header-fg: #5c0f1f;
@@ -92,8 +92,8 @@
   --uni-on-primary: #ffffff;
   --uni-focus: #4fd1c5;
   --uni-error: #b3261e;
-  --uni-font: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
-  --uni-heading-font: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+  --uni-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --uni-heading-font: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --uni-heading: #0d2233;
   --uni-header-bg: #0d2233;
   --uni-header-fg: #ffffff;

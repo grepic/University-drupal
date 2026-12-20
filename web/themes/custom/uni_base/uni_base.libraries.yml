@@ -3,3 +3,4 @@ global:
     theme:
       css/base.css: {}
       css/designs.css: {}
+      css/skin.css: {}
