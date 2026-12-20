@@ -1,0 +1,7 @@
+uni_base.settings:
+  type: theme_settings
+  label: 'uni_base settings'
+  mapping:
+    design:
+      type: string
+      label: 'Design'

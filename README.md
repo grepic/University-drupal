@@ -113,3 +113,7 @@ požaduje.
 - Recepty v `recipes/` jsou profily typů webů.
 - Přepínání: `drush uni:enable`, `drush uni:disable`, `drush uni:profile`.
 - Testy: `tests/run.sh`.
+
+## Designy
+
+Šablona má 4 designy se stejným HTML, v css/designs.css. Vybírají se v Vzhled → Nastavení → (téma) → Design; recepty nastaví výchozí design podle typu webu. Barvy a písma odpovídají Next.js šabloně a splňují kontrast WCAG 2.1 AA.

@@ -1,0 +1,18 @@
+{
+  "civic-clear": {
+    "label": "Admissions First",
+    "note": "Recruitment-first: big search, Apply / Request info / Visit up front, program finder, strong contrast."
+  },
+  "destination": {
+    "label": "Campus Life",
+    "note": "Campus life and visits: warm colours, rounded cards, events and stories up front."
+  },
+  "institutional": {
+    "label": "Academic Editorial",
+    "note": "University, college or law school: serif headings, editorial layout, quiet palette."
+  },
+  "business-hub": {
+    "label": "Research & Impact",
+    "note": "Research centers and institutes: dark header, figures, centers and news first."
+  }
+}

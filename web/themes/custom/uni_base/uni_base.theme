@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * @file
+ * Puts the chosen design on the page; the markup stays the same for all.
+ */
+
+declare(strict_types=1);
+
+/**
+ * The designs this theme ships (css/designs.css), with labels.
+ *
+ * @return array<string, array{label: string, note: string}>
+ */
+function uni_base_designs(): array {
+  $file = __DIR__ . '/designs.json';
+  $designs = is_readable($file) ? json_decode((string) file_get_contents($file), TRUE) : [];
+  return is_array($designs) ? $designs : [];
+}
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function uni_base_preprocess_html(array &$variables): void {
+  $design = (string) theme_get_setting('design', 'uni_base');
+  if (!isset(uni_base_designs()[$design])) {
+    $design = 'institutional';
+  }
+  $variables['html_attributes']->setAttribute('data-design', $design);
+}

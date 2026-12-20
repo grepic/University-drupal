@@ -472,6 +472,21 @@ $author = \Drupal\user\Entity\Role::load('uni_author');
 $ok($author && $author->hasPermission('create uni_news content') && !$author->hasPermission('edit any uni_news content'), 'department author creates but edits only own uni_news');
 $ok(\Drupal::entityTypeManager()->getStorage('image_style')->load('thumbnail') !== NULL, 'image preview style exists');
 
+// Designs: one theme setting picks the look; every design is in designs.css.
+$theme_path = \Drupal::service('extension.list.theme')->getPath('uni_base');
+$designs_css = (string) file_get_contents(DRUPAL_ROOT . '/' . $theme_path . '/css/designs.css');
+foreach (['civic-clear', 'destination', 'institutional', 'business-hub'] as $d) {
+  $ok(str_contains($designs_css, '[data-design="' . $d . '"]'), "design $d in designs.css");
+}
+$ok(in_array((string) \Drupal::config('uni_base.settings')->get('design'), ['civic-clear', 'destination', 'institutional', 'business-hub'], TRUE), 'a design is chosen');
+$vars = ['html_attributes' => new \Drupal\Core\Template\Attribute()];
+
+if (!function_exists('uni_base_preprocess_html')) {
+  require_once DRUPAL_ROOT . '/' . $theme_path . '/uni_base.theme';
+}
+uni_base_preprocess_html($vars);
+$ok(in_array((string) $vars['html_attributes']['data-design'], ['civic-clear', 'destination', 'institutional', 'business-hub'], TRUE), 'page carries data-design');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

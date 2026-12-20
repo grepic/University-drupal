@@ -29,3 +29,8 @@ install:
 - uni_stats
 - uni_testimonials
 - uni_workflow
+config:
+  actions:
+    uni_base.settings:
+      simpleConfigUpdate:
+        design: institutional

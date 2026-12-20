@@ -18,3 +18,8 @@ install:
 - uni_seo
 - uni_stats
 - uni_testimonials
+config:
+  actions:
+    uni_base.settings:
+      simpleConfigUpdate:
+        design: civic-clear
