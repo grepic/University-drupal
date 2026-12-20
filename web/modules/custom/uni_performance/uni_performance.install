@@ -1,0 +1,23 @@
+<?php
+
+/**
+ * @file
+ * Speed defaults.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function uni_performance_install(bool $is_syncing): void {
+  $c = \Drupal::configFactory()->getEditable('system.performance');
+  $c->set('css.preprocess', TRUE)->set('js.preprocess', TRUE);
+  if ((int) $c->get('cache.page.max_age') === 0) {
+    $c->set('cache.page.max_age', 300);
+  }
+  $c->save();
+  if (!$is_syncing) {
+    uni_performance_apply();
+  }
+}

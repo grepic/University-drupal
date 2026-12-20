@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * @file
+ * WebP for every image style and styled images on pages.
+ */
+
+declare(strict_types=1);
+
+use Drupal\image\ImageStyleInterface;
+
+/**
+ * Adds WebP conversion to every image style and shows image fields through
+ * the large style. Safe to run again.
+ */
+function uni_performance_apply(): void {
+  $etm = \Drupal::entityTypeManager();
+  foreach ($etm->getStorage('image_style')->loadMultiple() as $style) {
+    uni_performance_webp($style);
+  }
+  if (!$etm->getStorage('image_style')->load('large')) {
+    return;
+  }
+  foreach ($etm->getStorage('entity_view_display')->loadMultiple() as $display) {
+    $changed = FALSE;
+    foreach ($display->getComponents() as $name => $component) {
+      if (($component['type'] ?? '') === 'image' && empty($component['settings']['image_style'])) {
+        $component['settings']['image_style'] = 'large';
+        $component['settings']['image_loading'] = ['attribute' => 'lazy'];
+        $display->setComponent($name, $component);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $display->save();
+    }
+  }
+}
+
+/**
+ * Adds a "Convert to WebP" step to an image style that has none.
+ */
+function uni_performance_webp(ImageStyleInterface $style): void {
+  foreach ($style->getEffects() as $effect) {
+    if ($effect->getPluginId() === 'image_convert') {
+      return;
+    }
+  }
+  $style->addImageEffect(['id' => 'image_convert', 'weight' => 100, 'data' => ['extension' => 'webp']]);
+  $style->save();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for image_style.
+ */
+function uni_performance_image_style_insert(ImageStyleInterface $style): void {
+  uni_performance_webp($style);
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function uni_performance_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing) {
+    uni_performance_apply();
+  }
+}
+
+/**
+ * Implements hook_entity_view_display_presave(): new image fields get styles.
+ */
+function uni_performance_entity_view_display_presave(\Drupal\Core\Entity\Display\EntityViewDisplayInterface $display): void {
+  if (!\Drupal::entityTypeManager()->getStorage('image_style')->load('large')) {
+    return;
+  }
+  foreach ($display->getComponents() as $name => $component) {
+    if (($component['type'] ?? '') === 'image' && empty($component['settings']['image_style'])) {
+      $component['settings']['image_style'] = 'large';
+      $display->setComponent($name, $component);
+    }
+  }
+}

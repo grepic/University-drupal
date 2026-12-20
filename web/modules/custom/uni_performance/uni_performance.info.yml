@@ -1,0 +1,12 @@
+name: 'University Performance'
+type: module
+description: 'Speed defaults: page cache for visitors (5 minutes), dynamic cache, BigPipe, CSS and JS aggregation, every image style saved as WebP, and image fields shown through the large style instead of the original file.'
+package: 'University Site'
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:page_cache
+- drupal:dynamic_page_cache
+- drupal:big_pipe
+- drupal:image
+uni_group: Platform

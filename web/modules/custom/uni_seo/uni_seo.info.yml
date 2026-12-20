@@ -1,7 +1,6 @@
 name: University SEO
 type: module
-description: Meta description, Open Graph and schema.org JSON-LD (GovernmentOrganization,
-  Event, NewsArticle, JobPosting…) without extra modules.
+description: 'Automatic titles, descriptions, canonical links, Open Graph and X cards, a share image made from the title, breadcrumbs, schema.org per content type, /sitemap.xml with every language, and a Search and sharing box on every form.'
 package: University Site
 core_version_requirement: ^11
 dependencies:

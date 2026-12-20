@@ -1,0 +1,10 @@
+name: 'University Media'
+type: module
+description: 'Fills in alt text on images saved without it (from the file name, or optionally an AI service) and lists what editors still need to check: automatic alt text, images without it and videos that need captions.'
+package: 'University Site'
+core_version_requirement: ^11
+dependencies:
+- uni_core:uni_core
+- drupal:file
+- drupal:node
+uni_group: Platform

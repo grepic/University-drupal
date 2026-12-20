@@ -1,0 +1,14 @@
+uni_media.review:
+  path: '/admin/content/alt-text'
+  defaults:
+    _form: '\Drupal\uni_media\Form\ReviewForm'
+    _title: 'Alt text and captions to check'
+  requirements:
+    _permission: 'access content overview'
+uni_media.settings:
+  path: '/admin/config/media/uni-media'
+  defaults:
+    _form: '\Drupal\uni_media\Form\SettingsForm'
+    _title: 'Alt text drafts'
+  requirements:
+    _permission: 'administer site configuration'

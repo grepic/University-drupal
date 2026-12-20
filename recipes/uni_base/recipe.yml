@@ -18,6 +18,8 @@ install:
 - uni_accessibility
 - uni_security
 - uni_seo
+- uni_media
+- uni_performance
 - uni_redirects
 - uni_base
 config:

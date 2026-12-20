@@ -1,0 +1,6 @@
+uni_seo.sitemap:
+  path: '/sitemap.xml'
+  defaults:
+    _controller: '\Drupal\uni_seo\Controller\SitemapController::build'
+  requirements:
+    _access: 'TRUE'

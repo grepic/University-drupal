@@ -23,7 +23,9 @@ exactly what an RFP asks for. City and government sites live in Gov-drupal.
 |---|---|
 | uni_accessibility (required) | Content check on save (alt text, headings, link text, tables), whole-site report `/admin/reports/uni-accessibility` with a weekly rescan, visible focus styles |
 | uni_security (required) | Security headers, no generator tag |
-| uni_seo | Meta and Open Graph tags, JSON-LD (Article, Event, FAQ, CollegeOrUniversity, EducationalOccupationalProgram, Course…) |
+| uni_seo | Meta and Open Graph tags, JSON-LD (Article, Event, FAQ, CollegeOrUniversity, EducationalOccupationalProgram, Course…); automatic titles with the content type, description and canonical link where missing, share image made from the title, X cards, breadcrumbs, /sitemap.xml with every language, and a Search and sharing box on node forms |
+| uni_media | Alt text drafted on save from the file name (or an AI service, optional), Content → Alt text to check for automatic alt text, missing alt text and videos that need captions |
+| uni_performance | Page cache for visitors (5 minutes), dynamic cache, BigPipe, CSS and JS aggregation, WebP for every image style, image fields shown through the large style |
 | uni_search | Synonyms, JSON search API `/api/uni/search`, `/llms.txt` with services, departments, FAQs and news for AI assistants, search words report (`/admin/reports/uni-search`, no visitor data) |
 | uni_redirects | Legacy URL redirects with CSV import (`drush uni:redirects-import`); `GET /api/uni/redirect?path=` for a headless frontend |
 | uni_news | News articles with topics |

@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Alt text drafts on save and the list of what to check.
+ */
+
+declare(strict_types=1);
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node.
+ */
+function uni_media_node_presave(NodeInterface $node): void {
+  \Drupal\uni_media\AltText::presave($node);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for node.
+ */
+function uni_media_node_insert(NodeInterface $node): void {
+  \Drupal\uni_media\AltText::insert($node);
+}

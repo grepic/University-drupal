@@ -65,3 +65,30 @@ function uni_seo_node_schema(NodeInterface $node, string $url): array {
     default => [],
   });
 }
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * Fills in what the page does not have yet: description, canonical link,
+ * share image (made from the title when there is no picture), X cards,
+ * article times, robots and breadcrumbs.
+ */
+function uni_seo_page_attachments_alter(array &$attachments): void {
+  \Drupal\uni_seo\AutoMeta::alter($attachments);
+}
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function uni_seo_preprocess_html(array &$variables): void {
+  \Drupal\uni_seo\AutoMeta::title($variables);
+}
+
+/**
+ * Implements hook_form_alter(): "Search and sharing" on node forms.
+ */
+function uni_seo_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  if (str_starts_with($form_id, 'node_') && str_ends_with($form_id, '_form') && !str_ends_with($form_id, '_delete_form') && isset($form['actions'])) {
+    \Drupal\uni_seo\AutoMeta::form($form, $form_state);
+  }
+}
