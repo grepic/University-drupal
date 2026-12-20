@@ -119,6 +119,11 @@ $ok(!$etm->getStorage('node_type')->load('uni_faq') && !\Drupal\views\Views::get
 $ok((bool) $etm->getStorage('node_type')->load('uni_faq'), 'switching on again recreates it');
 
 
+// Locale queues a translation import batch when features switch on; a CLI
+// test has no batch runner, so drop it before submitting forms.
+$pending_batch = &batch_get();
+$pending_batch = [];
+
 // Forms: definition, validation, stored entry, email.
 \Drupal::configFactory()->getEditable('system.mail')->set('interface.default', 'test_mail_collector')->save();
 \Drupal::state()->set('system.test_mail_collector', []);
@@ -453,6 +458,19 @@ $req = Request::create('/sso/server', 'GET', [], [], [], ['mail' => 'ana@northfi
 $ok(\Drupal\uni_sso\Controller\SsoController::serverAttr($req, 'mail') === 'ana@northfield.example.edu', 'server attribute read');
 $ok(\Drupal\uni_sso\Controller\SsoController::serverAttr($req, 'HTTP_X_EMAIL') === '', 'HTTP header attribute refused');
 $ok(\Drupal\uni_sso\Controller\SsoController::serverAttr($req, 'isMemberOf') === 'faculty;web-editors', 'REDIRECT_ attribute read');
+
+// Admin experience: roles, Field UI, admin theme, interface translation.
+$mh = \Drupal::moduleHandler();
+foreach (['field_ui', 'views_ui', 'toolbar', 'menu_ui', 'locale'] as $m) {
+  $ok($mh->moduleExists($m), "$m is on");
+}
+$ok(\Drupal::config('system.theme')->get('admin') === 'default_admin', 'admin theme set');
+$editor = \Drupal\user\Entity\Role::load('content_editor');
+$ok($editor && $editor->hasPermission('create uni_news content') && $editor->hasPermission('edit any uni_news content'), 'content editor can create and edit uni_news');
+$ok(\Drupal\user\Entity\Role::load('administrator') !== NULL, 'administrator role exists');
+$author = \Drupal\user\Entity\Role::load('uni_author');
+$ok($author && $author->hasPermission('create uni_news content') && !$author->hasPermission('edit any uni_news content'), 'department author creates but edits only own uni_news');
+$ok(\Drupal::entityTypeManager()->getStorage('image_style')->load('thumbnail') !== NULL, 'image preview style exists');
 
 echo "$checks checks, $failures failures\n";
 if ($failures) {

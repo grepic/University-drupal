@@ -173,6 +173,7 @@ final class ModelManager {
       $form->save();
       $view->save();
       $teaser->save();
+      $this->grantEditor($bundle, $t['vocabularies'] ?? []);
 
       if (!empty($t['path'])) {
         $this->listing($module, $bundle, $t);
@@ -233,6 +234,9 @@ final class ModelManager {
       if (!empty($f['uri_scheme'])) {
         $storageSettings['uri_scheme'] = (string) $f['uri_scheme'];
       }
+      if ($type === 'image') {
+        $this->ensureImageStyles();
+      }
       $this->field($name, $bundle, $f['label'] ?? $key, $type, $storageSettings, $fieldSettings, !empty($f['required']), $enforced, $f['help'] ?? '', !empty($f['multiple']) ? -1 : 1);
       $weight++;
       $form->setComponent($name, ['weight' => $weight]);
@@ -248,6 +252,59 @@ final class ModelManager {
       ], FALSE, $enforced, '', -1);
       $form->setComponent($name, ['type' => 'options_select', 'weight' => 40]);
       $view->setComponent($name, ['label' => 'inline', 'weight' => 45, 'type' => 'entity_reference_label']);
+    }
+  }
+
+  /**
+   * Lets the editing roles work with a feature's content.
+   *
+   * Content editor comes from the core recipe; Department author and Approver
+   * from the uni_workflow feature. A role that does not exist is skipped.
+   */
+  private function grantEditor(string $bundle, array $vocabularies): void {
+    $roles = [
+      'content_editor' => ['create %s content', 'edit any %s content', 'edit own %s content', 'delete own %s content', 'view %s revisions', 'revert %s revisions'],
+      'uni_author' => ['create %s content', 'edit own %s content', 'delete own %s content', 'view %s revisions'],
+      'uni_approver' => ['create %s content', 'edit any %s content', 'edit own %s content', 'delete any %s content', 'view %s revisions', 'revert %s revisions'],
+    ];
+    foreach ($roles as $id => $patterns) {
+      $role = $this->entityTypeManager->getStorage('user_role')->load($id);
+      if (!$role) {
+        continue;
+      }
+      foreach ($patterns as $pattern) {
+        $role->grantPermission(sprintf($pattern, $bundle));
+      }
+      if ($id !== 'uni_author') {
+        foreach ($vocabularies as $vid) {
+          $role->grantPermission('create terms in ' . $vid);
+          $role->grantPermission('edit terms in ' . $vid);
+        }
+      }
+      $role->save();
+    }
+  }
+
+  /**
+   * Makes sure the image styles the image widget and pages use exist.
+   *
+   * Core Image ships them, but a site built from recipes can lack them, and
+   * the edit form of an item with a picture then fails on the preview.
+   */
+  private function ensureImageStyles(): void {
+    $storage = $this->entityTypeManager->getStorage('image_style');
+    foreach (['thumbnail' => [100, 'Thumbnail (100×100)'], 'medium' => [220, 'Medium (220×220)'], 'large' => [480, 'Large (480×480)'], 'wide' => [1090, 'Wide (1090)']] as $id => [$size, $label]) {
+      if ($storage->load($id)) {
+        continue;
+      }
+      /** @var \Drupal\image\ImageStyleInterface $style */
+      $style = $storage->create(['name' => $id, 'label' => $label]);
+      $style->addImageEffect([
+        'id' => 'image_scale',
+        'weight' => 0,
+        'data' => ['width' => $size, 'height' => $id === 'wide' ? NULL : $size, 'upscale' => FALSE],
+      ]);
+      $style->save();
     }
   }
 

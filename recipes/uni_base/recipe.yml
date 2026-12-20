@@ -3,8 +3,17 @@ description: University Core, accessibility, security, SEO and the University Ba
   university site starts here.
 type: Site
 recipes:
+- core/recipes/administrator_role
+- core/recipes/content_editor_role
+- core/recipes/core_recommended_admin_theme
+- core/recipes/core_recommended_maintenance
 - core/recipes/basic_html_format_editor
 install:
+- toolbar
+- field_ui
+- views_ui
+- menu_ui
+- contextual
 - uni_core
 - uni_accessibility
 - uni_security
@@ -13,6 +22,14 @@ install:
 - uni_base
 config:
   actions:
+    user.role.content_editor:
+      grantPermissions:
+      - 'access content overview'
+      - 'access toolbar'
+      - 'access contextual links'
+      - 'view the administration theme'
+      - 'access files overview'
+      - 'access taxonomy overview'
     system.theme:
       simpleConfigUpdate:
         default: uni_base

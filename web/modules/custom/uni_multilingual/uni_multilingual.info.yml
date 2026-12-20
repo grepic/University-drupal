@@ -7,4 +7,5 @@ dependencies:
 - uni_core:uni_core
 - drupal:language
 - drupal:content_translation
+- drupal:locale
 uni_group: Platform

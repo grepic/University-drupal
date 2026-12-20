@@ -12,13 +12,13 @@ use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\language\Entity\ContentLanguageSettings;
 
 /**
- * Turns on translation for uni_* bundles and their text fields.
+ * Turns on translation for uni_* bundles, the basic page and their text fields.
  */
 function uni_multilingual_enable_translation(): void {
   $manager = \Drupal::service('content_translation.manager');
   $fields = \Drupal::service('entity_field.manager');
   foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $bundle => $type) {
-    if (!str_starts_with($bundle, 'uni_') || in_array($bundle, ['uni_form_entry'], TRUE)) {
+    if ((!str_starts_with($bundle, 'uni_') && $bundle !== 'page') || in_array($bundle, ['uni_form_entry'], TRUE)) {
       continue;
     }
     $settings = ContentLanguageSettings::loadByEntityTypeBundle('node', $bundle);

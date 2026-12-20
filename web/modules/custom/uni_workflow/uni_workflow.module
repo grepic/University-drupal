@@ -21,7 +21,7 @@ function uni_workflow_attach_bundles(): void {
   }
   $plugin = $workflow->getTypePlugin();
   foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $id => $type) {
-    if (str_starts_with($id, 'uni_') && $id !== 'uni_alert' && !$plugin->appliesToEntityTypeAndBundle('node', $id)) {
+    if ((str_starts_with($id, 'uni_') || $id === 'page') && $id !== 'uni_alert' && !$plugin->appliesToEntityTypeAndBundle('node', $id)) {
       $plugin->addEntityTypeAndBundle('node', $id);
     }
   }

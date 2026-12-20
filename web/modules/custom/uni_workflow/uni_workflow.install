@@ -13,7 +13,7 @@ use Drupal\workflows\Entity\Workflow;
 /**
  * Implements hook_install().
  */
-function uni_workflow_install(): void {
+function uni_workflow_install(bool $is_syncing = FALSE): void {
   if (!Workflow::load('uni_editorial')) {
     $workflow = Workflow::create([
       'id' => 'uni_editorial',
@@ -54,6 +54,20 @@ function uni_workflow_install(): void {
   $grant($approver, ['access content overview', 'view any unpublished content', 'view latest version', 'use uni_editorial transition create_new_draft', 'use uni_editorial transition submit_for_review', 'use uni_editorial transition publish', 'use uni_editorial transition archive', 'access toolbar']);
   $approver->set('dependencies', ['enforced' => ['module' => ['uni_workflow']]]);
   $approver->save();
+  // Content editors (core recipe) save drafts and send them for review.
+  if ($editor = Role::load('content_editor')) {
+    $grant($editor, ['view any unpublished content', 'view latest version', 'use uni_editorial transition create_new_draft', 'use uni_editorial transition submit_for_review']);
+    $editor->save();
+  }
+  // Give the new roles rights on the content types that already exist.
+  // (A recipe builds the models after it is applied, so skip it there.)
+  if ($is_syncing) {
+    return;
+  }
+  $models = \Drupal::service('uni_core.model');
+  foreach (array_keys(\Drupal::moduleHandler()->getModuleList()) as $module) {
+    $models->install($module);
+  }
 }
 
 /**
