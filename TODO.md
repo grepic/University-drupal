@@ -9,15 +9,15 @@ Legenda: **WP** = University-wordpress, **D** = University-drupal, **N** = Unive
 ## 1. Funkce (moduly, které jdou zapnout a vypnout)
 
 ### Hotovo
-- [x] Obory a programy s Apply / Request info / Visit, odkaz do katalogu, termín přihlášky – WP, D
-- [x] Vyhledávač programů: úroveň, forma, fakulta, oblast zájmu, kampus, klíčové slovo, bez JavaScriptu – WP, D
-- [x] Katalog předmětů, centra a kliniky, profily vyučujících, „Find an expert“ pro média – WP, D
-- [x] Navigace podle publika (budoucí, transfer, postgraduál, dospělí, vojáci, mezinárodní, současní studenti, rodiče, absolventi, zaměstnanci, návštěvníci) – WP, D
-- [x] Akademický kalendář po semestrech s odběrem .ics – WP, D
-- [x] Povinná zveřejnění (consumer information, Clery, Title IX, net price, akreditace, state authorization, ABA 509, FERPA) s datem aktualizace a upozorněním po termínu revize – WP, D
-- [x] Request information do CRM (Slate, Salesforce, HubSpot) s mapováním polí, programem a UTM; záznam chyb – WP, D
-- [x] SSO: OpenID Connect a Shibboleth / SAML / CAS přes webový server – WP, D
-- [x] Převzato ze společného základu: novinky, akce, služby pro studenty, adresář, dokumenty, zasedání rady, nákup (bids), FAQ, práce, formuláře s přílohami a sledováním, prostory k pronájmu, celoživotní vzdělávání, dary a sponzoři, média a orální historie, čísla, timeline, slidy, sociální sítě, newsletter, vícejazyčnost, GA4 se souhlasem, workflow, portál, přístupnost s týdenním skenem, llms.txt, přesměrování, demo soubor a import starého webu – WP, D
+- [x] Obory a programy s Apply / Request info / Visit, odkaz do katalogu, termín přihlášky – WP, D, N
+- [x] Vyhledávač programů: úroveň, forma, fakulta, oblast zájmu, kampus, klíčové slovo, bez JavaScriptu – WP, D, N
+- [x] Katalog předmětů, centra a kliniky, profily vyučujících, „Find an expert“ pro média – WP, D, N
+- [x] Navigace podle publika (budoucí, transfer, postgraduál, dospělí, vojáci, mezinárodní, současní studenti, rodiče, absolventi, zaměstnanci, návštěvníci) – WP, D, N
+- [x] Akademický kalendář po semestrech s odběrem .ics – WP, D, N
+- [x] Povinná zveřejnění (consumer information, Clery, Title IX, net price, akreditace, state authorization, ABA 509, FERPA) s datem aktualizace a upozorněním po termínu revize – WP, D, N
+- [x] Request information do CRM (Slate, Salesforce, HubSpot) s mapováním polí, programem a UTM; záznam chyb – WP, D, N
+- [x] SSO: OpenID Connect a Shibboleth / SAML / CAS přes webový server – WP, D, N
+- [x] Převzato ze společného základu: novinky, akce, služby pro studenty, adresář, dokumenty, zasedání rady, nákup (bids), FAQ, práce, formuláře s přílohami a sledováním, prostory k pronájmu, celoživotní vzdělávání, dary a sponzoři, média a orální historie, čísla, timeline, slidy, sociální sítě, newsletter, vícejazyčnost, GA4 se souhlasem, workflow, portál, přístupnost s týdenním skenem, llms.txt, přesměrování, demo soubor a import starého webu – WP, D, N
 
 ### Chybí
 - [ ] Napojení katalogu přes API (Acalog, Coursedog, CourseLeaf) místo ručního zadávání předmětů – WP, D, N
@@ -28,11 +28,14 @@ Legenda: **WP** = University-wordpress, **D** = University-drupal, **N** = Unive
 - [ ] Kalkulačka nákladů a „cost of attendance“ tabulky podle bydliště a formy – WP, D, N
 - [ ] Příběhy studentů s filtrem podle programu – WP, D, N
 - [ ] Překlad rozhraní do španělštiny (.po, interface translation) – WP, D
+- [ ] N: UTM kampaně a program z formulářů v Next do CRM (teď je posílají jen stránky WP a Drupalu) – N
+- [ ] N: samostatné filtry kampus a fakulta ve vyhledávači programů (teď jedna nabídka „obor nebo fakulta“) – N
+- [ ] N: odběr akademického kalendáře .ics (WP a Drupal ho mají) – N
 
 ## 2. Testy a kvalita
 - [x] Unit a integrační testy WP (MySQL v CI), phpcs – WP
 - [x] Smoke test instalace z receptu (704 kontrol) – D
-- [ ] Vitest, build a kontrola stránek v CI – N
+- [x] Vitest, build a kontrola stránek v CI – N
 - [ ] Automatický test přístupnosti (axe nebo Pa11y) a Lighthouse CI – WP, D, N
 - [ ] Playwright: vyhledávač programů, request information, přepnutí jazyka – WP, D, N
 
