@@ -40,3 +40,38 @@ function uni_portal_uninstall(): void {
   }
   node_access_needs_rebuild(TRUE);
 }
+
+/**
+ * Implements hook_requirements().
+ */
+function uni_portal_requirements(string $phase): array {
+  if ($phase !== 'runtime' || !function_exists('uni_portal_private_ready') || uni_portal_private_ready()) {
+    return [];
+  }
+  return [
+    'uni_portal_private' => [
+      'title' => t('Members-only files'),
+      'value' => t('No private files folder'),
+      'description' => t("Set \$settings['file_private_path'] in settings.php to a folder outside the web root. Until then members-only content cannot have files."),
+      'severity' => REQUIREMENT_WARNING,
+    ],
+  ];
+}
+
+/**
+ * Moves the files of existing members-only content to the private folder.
+ */
+function uni_portal_update_11001(): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(FALSE)->condition('field_uni_members_only', 1)->execute();
+  if ($ids && !uni_portal_private_ready()) {
+    throw new \Drupal\Core\Utility\UpdateException("Set \$settings['file_private_path'] in settings.php first, then run the update again.");
+  }
+  foreach (array_chunk($ids, 50) as $chunk) {
+    foreach ($storage->loadMultiple($chunk) as $node) {
+      uni_portal_close_files($node);
+    }
+    $storage->resetCache($chunk);
+  }
+  return count($ids) . ' members-only items checked.';
+}

@@ -50,6 +50,10 @@ function uni_newsletter_maybe_announce(NodeInterface $node): void {
   if (!$node->isPublished() || !$node->isDefaultRevision()) {
     return;
   }
+  // Subscribers are the public: members-only content (uni_portal) is not announced.
+  if ($node->hasField('field_uni_members_only') && $node->get('field_uni_members_only')->value) {
+    return;
+  }
   $manager = \Drupal::service('uni_newsletter.manager');
   $topic = $manager->notifyMap()[$node->bundle()] ?? NULL;
   $state = \Drupal::state();

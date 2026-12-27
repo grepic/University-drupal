@@ -167,6 +167,15 @@ $switcher->switchTo($anon);
 $visible = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'uni_news')->execute();
 $switcher->switchBack();
 $ok(!in_array($secret->id(), $visible, TRUE) && !in_array((string) $secret->id(), $visible, TRUE), 'members-only left out of anonymous queries');
+file_put_contents('public://board-packet.txt', 'packet');
+$packetFile = \Drupal\file\Entity\File::create(['uri' => 'public://board-packet.txt', 'status' => 1]);
+$packetFile->save();
+$packetDoc = Node::create(['type' => 'uni_document', 'title' => 'Board packet file', 'status' => 1, 'moderation_state' => 'published', 'field_document_file' => $packetFile->id(), 'field_uni_members_only' => 1]);
+$packetDoc->save();
+$packetFile = $etm->getStorage('file')->loadUnchanged($packetFile->id());
+$ok(str_starts_with($packetFile->getFileUri(), 'private://uni_portal/') && !file_exists('public://board-packet.txt'), 'file of members-only content is private');
+$ok(!$packetFile->access('download', $anon) && $packetFile->access('download', $member), 'only members can download it');
+$packetDoc->delete();
 
 
 // Testimonials (student quotes).

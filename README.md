@@ -60,7 +60,7 @@ exactly what an RFP asks for. City and government sites live in Gov-drupal.
 | uni_calendar | Academic calendar by term `[uni_academic_calendar]` and `/academic-calendar/calendar.ics` |
 | uni_disclosures | Required disclosures hub `[uni_disclosures]` (consumer information, Clery, Title IX, net price, accreditation, state authorization, ABA 509, FERPA) with update dates and a reminder after the review date |
 | uni_crm | Request-information and other chosen forms sent to Slate, Salesforce or HubSpot with field mapping, program and UTM campaign; failed sends logged; settings at `/admin/config/uni/crm` |
-| uni_portal | "Members only" switch on every content type, a Member role, node access grants that hide that content from listings, search and the API |
+| uni_portal | "Members only" switch on every content type, a Member role, node access grants that hide that content from listings, search and the API; its files move to the private file system (needs `$settings['file_private_path']` in `settings.php`) |
 
 ### Recipes
 

@@ -3,11 +3,19 @@
 /**
  * @file
  * Members-only content through node access grants.
+ *
+ * Files of members-only content move to the private file system, where Drupal
+ * checks access to the content before it sends a file. This needs
+ * $settings['file_private_path'] in settings.php.
  */
 
 declare(strict_types=1);
 
+use Drupal\Core\File\FileExists;
+use Drupal\Core\File\FileSystemInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\NodeInterface;
@@ -82,6 +90,83 @@ function uni_portal_node_access_records(NodeInterface $node): array {
     'grant_delete' => 0,
     'langcode' => $node->language()->getId(),
   ]];
+}
+
+/**
+ * Whether the site has a private file system.
+ */
+function uni_portal_private_ready(): bool {
+  return (bool) Settings::get('file_private_path') && \Drupal::service('stream_wrapper_manager')->isValidScheme('private');
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for node.
+ */
+function uni_portal_node_insert(NodeInterface $node): void {
+  uni_portal_close_files($node);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for node.
+ */
+function uni_portal_node_update(NodeInterface $node): void {
+  uni_portal_close_files($node);
+}
+
+/**
+ * Moves the files of members-only content out of the public folder.
+ *
+ * Takes every file the content uses, earlier revisions included. A file that
+ * public content uses too stays readable for everyone, because Drupal allows a
+ * private file to whoever may read any content that uses it. For the same
+ * reason nothing has to move back when the switch is turned off.
+ */
+function uni_portal_close_files(NodeInterface $node): void {
+  if (!uni_portal_is_members_only($node)) {
+    return;
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('file');
+  $fids = \Drupal::database()->select('file_usage', 'u')->fields('u', ['fid'])->distinct()
+    ->condition('type', 'node')->condition('id', (string) $node->id())->condition('count', 0, '>')->execute()->fetchCol();
+  $files = array_filter($storage->loadMultiple($fids), static fn($file) => str_starts_with((string) $file->getFileUri(), 'public://'));
+  if (!$files) {
+    return;
+  }
+  if (!uni_portal_private_ready()) {
+    \Drupal::logger('uni_portal')->error('The files of the members-only content "@title" are still public: set $settings[\'file_private_path\'] in settings.php and save the content again.', ['@title' => $node->label()]);
+    return;
+  }
+  foreach ($files as $file) {
+    $target = 'private://uni_portal/' . substr((string) $file->getFileUri(), strlen('public://'));
+    $dir = dirname($target);
+    \Drupal::service('file_system')->prepareDirectory($dir, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
+    \Drupal::service('file.repository')->move($file, $target, FileExists::Rename);
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ */
+function uni_portal_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  if (isset($form['field_uni_members_only'])) {
+    $form['#validate'][] = 'uni_portal_node_form_validate';
+  }
+}
+
+/**
+ * Stops members-only content with files while the site has no private folder.
+ */
+function uni_portal_node_form_validate(array &$form, FormStateInterface $form_state): void {
+  if (uni_portal_private_ready() || empty($form_state->getValue(['field_uni_members_only', 'value']))) {
+    return;
+  }
+  $node = $form_state->getFormObject()->buildEntity($form, $form_state);
+  foreach ($node->getFieldDefinitions() as $name => $definition) {
+    if (in_array($definition->getType(), ['file', 'image'], TRUE) && !$node->get($name)->isEmpty()) {
+      $form_state->setErrorByName('field_uni_members_only', t('Files of members-only content need the private files folder. Ask your site administrator to set it, or remove the files.'));
+      return;
+    }
+  }
 }
 
 /**

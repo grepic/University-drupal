@@ -8,6 +8,11 @@ DB="sqlite://sites/default/files/.ht.sqlite"
 find web -name ".ht.sqlite*" -delete; rm -f web/sites/default/settings.php
 chmod -R u+w web/sites/default || true
 $DRUSH site:install minimal --db-url="$DB" -y --account-pass=admin --site-name="University Test"
+# Members-only files need the private file system.
+chmod u+w web/sites/default web/sites/default/settings.php
+echo "\$settings['file_private_path'] = 'sites/default/files/test-private';" >> web/sites/default/settings.php
+mkdir -p web/sites/default/files/test-private
+$DRUSH cache:rebuild
 $DRUSH recipe ../recipes/uni_university
 $DRUSH recipe ../recipes/uni_full
 # Languages: /es/… and /es/jsonapi/… need the language path processor.
